@@ -38,12 +38,12 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
     e.preventDefault();
     if (!newCategoryName.trim() || !user) return;
 
-    // Check for duplicate category name (case-insensitive)
+    // Comprobar si el nombre de la categoría ya existe (insensible a mayúsculas/minúsculas)
     if (categories.some(c => c.name.toLowerCase() === newCategoryName.trim().toLowerCase())) {
         toast({
             variant: 'destructive',
-            title: 'Duplicate Category',
-            description: `A category named "${newCategoryName.trim()}" already exists.`,
+            title: 'Categoría Duplicada',
+            description: `Ya existe una categoría con el nombre "${newCategoryName.trim()}".`,
         });
         return;
     }
@@ -52,7 +52,7 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
     
     if (user.isAnonymous && guestData) {
         guestData.addCategory({ name: newCategoryName.trim() });
-        toast({ title: 'Success', description: 'Category added successfully.' });
+        toast({ title: 'Éxito', description: 'Categoría añadida con éxito.' });
         setNewCategoryName('');
     } else {
         const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
@@ -60,12 +60,12 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
           toast({
             variant: 'destructive',
             title: 'Error',
-            description: 'Failed to add category.',
+            description: 'Error al añadir la categoría.',
           });
         } else {
           toast({
-            title: 'Success',
-            description: 'Category added successfully.',
+            title: 'Éxito',
+            description: 'Categoría añadida con éxito.',
           });
           setNewCategoryName('');
         }
@@ -78,8 +78,8 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
     if (user?.isAnonymous && guestData) {
         guestData.deleteCategory(categoryId);
         toast({
-            title: "Success",
-            description: "Category deleted.",
+            title: "Éxito",
+            description: "Categoría eliminada.",
         });
     } else {
         const error = await deleteCategory(categoryId);
@@ -87,12 +87,12 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Failed to delete category.",
+                description: "Error al eliminar la categoría.",
             });
         } else {
             toast({
-                title: "Success",
-                description: "Category deleted.",
+                title: "Éxito",
+                description: "Categoría eliminada.",
             });
         }
     }
@@ -104,20 +104,20 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Manage Categories</DialogTitle>
-          <DialogDescription>Add, view, or remove your custom categories here.</DialogDescription>
+          <DialogTitle>Gestionar Categorías</DialogTitle>
+          <DialogDescription>Añade, visualiza o elimina tus categorías personalizadas aquí.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAddCategory}>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="name" className="text-right">
-                Name
+                Nombre
               </Label>
               <Input
                 id="name"
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
-                placeholder="e.g., Fuel, Maintenance"
+                placeholder="Ej: Combustible, Mantenimiento"
                 className="col-span-3"
                 disabled={isSubmitting}
               />
@@ -125,13 +125,13 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
           </div>
           <DialogFooter>
              <Button type="submit" disabled={isSubmitting || !newCategoryName.trim()}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Category
+                <PlusCircle className="mr-2 h-4 w-4" /> Añadir Categoría
             </Button>
           </DialogFooter>
         </form>
 
         <div className="mt-4">
-            <h3 className="mb-2 text-sm font-medium text-muted-foreground flex items-center"><FolderKanban className="mr-2 h-4 w-4" /> Existing Categories</h3>
+            <h3 className="mb-2 text-sm font-medium text-muted-foreground flex items-center"><FolderKanban className="mr-2 h-4 w-4" /> Categorías Existentes</h3>
             <ScrollArea className="h-40 rounded-md border">
                 <div className="p-4">
                 {categories.length > 0 ? (
@@ -147,14 +147,14 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
                                     </AlertDialogTrigger>
                                     <AlertDialogContent>
                                         <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
                                         <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete the "{category.name}" category.
+                                            Esta acción no se puede deshacer. Esto eliminará permanentemente la categoría "{category.name}".
                                         </AlertDialogDescription>
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteCategory(category.id!)}>Delete</AlertDialogAction>
+                                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteCategory(category.id!)}>Eliminar</AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
@@ -162,7 +162,7 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-center text-sm text-muted-foreground">No categories yet.</p>
+                    <p className="text-center text-sm text-muted-foreground">Aún no hay categorías.</p>
                 )}
                 </div>
             </ScrollArea>
@@ -170,7 +170,7 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
         
         <DialogFooter className="mt-4">
             <DialogClose asChild>
-                <Button variant="outline">Close</Button>
+                <Button variant="outline">Cerrar</Button>
             </DialogClose>
         </DialogFooter>
       </DialogContent>

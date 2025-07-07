@@ -26,11 +26,11 @@ export default function AuthForm() {
     if (error) {
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
+        title: 'Fallo de inicio de sesión',
         description: error,
       });
     }
-    // On success, the AuthProvider will handle the redirect
+    // En caso de éxito, el AuthProvider se encargará de la redirección
     setLoading(false);
   };
 
@@ -41,16 +41,16 @@ export default function AuthForm() {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
             <TruckIcon className="h-8 w-8" />
           </div>
-          <CardTitle className="font-headline text-3xl">Truckin' Ledger</CardTitle>
-          <CardDescription>Your smart truck accounting solution.</CardDescription>
+          <CardTitle className="font-headline text-3xl">Control Camionero</CardTitle>
+          <CardDescription>Tu solución inteligente de contabilidad para camiones.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col space-y-4">
             <p className="text-center text-sm text-muted-foreground">
-              Sign in with your Google account to get started.
+              Inicia sesión con tu cuenta de Google para empezar.
             </p>
             <Button onClick={handleLogin} disabled={loading} className="w-full" size="lg" variant="outline">
-              {loading ? <Spinner size="sm" /> : <><GoogleIcon className="mr-2 h-5 w-5" /> Sign in with Google</>}
+              {loading ? <Spinner size="sm" /> : <><GoogleIcon className="mr-2 h-5 w-5" /> Iniciar sesión con Google</>}
             </Button>
           </div>
         </CardContent>

@@ -36,8 +36,8 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
     if (entries.length === 0) {
         toast({
             variant: 'destructive',
-            title: 'No Data',
-            description: 'There are no transaction records to analyze.',
+            title: 'Sin Datos',
+            description: 'No hay registros de transacciones para analizar.',
         });
         return;
     }
@@ -62,20 +62,20 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="w-full sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>AI Financial Summary</SheetTitle>
+          <SheetTitle>Resumen Financiero con IA</SheetTitle>
           <SheetDescription>
-            Get an intelligent analysis of your income and expenses.
+            Obtén un análisis inteligente de tus ingresos y gastos.
           </SheetDescription>
         </SheetHeader>
         <div className="grid gap-4 py-4">
           <Button onClick={handleGenerateSummary} disabled={isLoading || disabled || entries.length === 0}>
             {isLoading ? <Spinner size="sm"/> : <BrainCircuit className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Analyzing...' : 'Generate New Summary'}
+            {isLoading ? 'Analizando...' : 'Generar Nuevo Resumen'}
           </Button>
 
           <Card className="mt-4 min-h-[300px]">
             <CardHeader>
-              <CardTitle>Analysis</CardTitle>
+              <CardTitle>Análisis</CardTitle>
             </CardHeader>
             <CardContent>
               {isLoading ? (
@@ -89,7 +89,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
               ) : (
                 <div className="flex h-full min-h-[200px] flex-col items-center justify-center text-center text-muted-foreground">
                     <BrainCircuit className="h-12 w-12 mb-4"/>
-                    <p>Your financial summary will appear here.</p>
+                    <p>Tu resumen financiero aparecerá aquí.</p>
                 </div>
               )}
             </CardContent>
@@ -97,7 +97,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
         </div>
         <SheetFooter>
           <SheetClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">Cerrar</Button>
           </SheetClose>
         </SheetFooter>
       </SheetContent>

@@ -11,8 +11,8 @@ import { AlertTriangle } from 'lucide-react';
 export default function Home() {
   const { user, loading, firebaseConfigured } = useAuth();
 
-  // In guest mode, user is mocked, so we bypass this check.
-  // When guest mode is removed, this will show if .env.local is not set up.
+  // En modo invitado, el usuario es simulado, así que omitimos esta comprobación.
+  // Cuando se elimine el modo invitado, esto se mostrará si .env.local no está configurado.
   if (!firebaseConfigured && !user?.isAnonymous) {
     return (
       <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
@@ -21,16 +21,16 @@ export default function Home() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <AlertTriangle className="h-8 w-8" />
             </div>
-            <CardTitle>Firebase Not Configured</CardTitle>
-            <CardDescription>The application cannot connect to Firebase.</CardDescription>
+            <CardTitle>Firebase no configurado</CardTitle>
+            <CardDescription>La aplicación no puede conectarse a Firebase.</CardDescription>
           </CardHeader>
           <CardContent className="text-center text-sm text-muted-foreground">
             <p>
-              Please make sure you have created a <code>.env.local</code> file in the root of your
-              project and added your Firebase project credentials.
+              Por favor, asegúrate de haber creado un archivo <code>.env.local</code> en la raíz de tu
+              proyecto y añadido tus credenciales de Firebase.
             </p>
             <p className="mt-2">
-              Refer to the <code>README.md</code> file for more instructions.
+              Consulta el archivo <code>README.md</code> para más instrucciones.
             </p>
           </CardContent>
         </Card>
@@ -46,8 +46,8 @@ export default function Home() {
     );
   }
 
-  // Guest mode will provide a mock user, so this will be true.
-  // To restore auth, remove guest mode from auth-context.tsx
+  // El modo invitado proporcionará un usuario simulado, por lo que esto será verdadero.
+  // Para restaurar la autenticación, elimina el modo invitado de auth-context.tsx
   if (!user) {
     return <AuthForm />;
   }

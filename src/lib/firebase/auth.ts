@@ -3,7 +3,7 @@ import { auth } from './config';
 
 export async function signInWithGoogle() {
   if (!auth) {
-    const error = 'Firebase is not configured.';
+    const error = 'Firebase no está configurado.';
     console.error(error);
     return { user: null, error };
   }
@@ -12,15 +12,15 @@ export async function signInWithGoogle() {
     const result = await signInWithPopup(auth, provider);
     return { user: result.user, error: null };
   } catch (error) {
-    console.error('Google sign-in error', error);
-    return { user: null, error: 'Failed to sign in with Google.' };
+    console.error('Error de inicio de sesión con Google', error);
+    return { user: null, error: 'Error al iniciar sesión con Google.' };
   }
 }
 
 
 export async function signOutHandler() {
   if (!auth) {
-    const error = 'Firebase is not configured.';
+    const error = 'Firebase no está configurado.';
     console.error(error);
     return error;
   };
@@ -28,7 +28,7 @@ export async function signOutHandler() {
     await signOut(auth);
     return null;
   } catch (error) {
-    console.error('Sign-out error', error);
-    return 'Failed to sign out.';
+    console.error('Error al cerrar sesión', error);
+    return 'Error al cerrar sesión.';
   }
 }

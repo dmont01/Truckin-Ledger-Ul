@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import type { TruckCategory, TruckEntry } from '@/types';
 import {
@@ -57,8 +58,8 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
     if (user?.isAnonymous && guestData) {
         guestData.deleteEntry(entryToDelete.id!);
         toast({
-            title: 'Success',
-            description: 'Entry deleted.',
+            title: 'Éxito',
+            description: 'Registro eliminado.',
           });
     } else {
         const error = await deleteEntry(entryToDelete.id!);
@@ -66,12 +67,12 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
           toast({
             variant: 'destructive',
             title: 'Error',
-            description: 'Failed to delete entry.',
+            description: 'Error al eliminar el registro.',
           });
         } else {
           toast({
-            title: 'Success',
-            description: 'Entry deleted.',
+            title: 'Éxito',
+            description: 'Registro eliminado.',
           });
         }
     }
@@ -104,7 +105,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
     if (filteredEntries.length === 0) {
       return (
         <div className="text-center text-muted-foreground p-8">
-          No records found for this filter.
+          No se encontraron registros para este filtro.
         </div>
       );
     }
@@ -114,12 +115,12 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
       <Table>
         <TableHeader className="sticky top-0 bg-background">
           <TableRow>
-            <TableHead>Description</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead>Descripción</TableHead>
+            <TableHead>Categoría</TableHead>
+            <TableHead>Fecha</TableHead>
+            <TableHead className="text-right">Monto</TableHead>
             <TableHead>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">Acciones</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -128,24 +129,24 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
             <TableRow key={entry.id}>
               <TableCell className="font-medium">{entry.description}</TableCell>
               <TableCell>{entry.category}</TableCell>
-              <TableCell>{entry.timestamp ? format(entry.timestamp.toDate(), 'PPP') : <span className="text-muted-foreground">Processing...</span>}</TableCell>
-              <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-red-600'}`}>
-                {entry.type === 'ingreso' ? '+' : '-'}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(entry.amount)}
+              <TableCell>{entry.timestamp ? format(entry.timestamp.toDate(), 'PPP', { locale: es }) : <span className="text-muted-foreground">Procesando...</span>}</TableCell>
+              <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-destructive'}`}>
+                {entry.type === 'ingreso' ? '+' : '-'}{new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(entry.amount)}
               </TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="h-8 w-8 p-0">
-                      <span className="sr-only">Open menu</span>
+                      <span className="sr-only">Abrir menú</span>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => onEdit(entry)}>
-                      <Pencil className="mr-2 h-4 w-4" /> Edit
+                      <Pencil className="mr-2 h-4 w-4" /> Editar
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => openDeleteDialog(entry)} className="text-destructive">
-                      <Trash2 className="mr-2 h-4 w-4" /> Delete
+                      <Trash2 className="mr-2 h-4 w-4" /> Eliminar
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -161,15 +162,15 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent Transactions</CardTitle>
-        <CardDescription>A list of your recent income and expenses.</CardDescription>
+        <CardTitle>Transacciones Recientes</CardTitle>
+        <CardDescription>Una lista de tus ingresos y gastos recientes.</CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="all">
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="ingreso">Income</TabsTrigger>
-            <TabsTrigger value="gasto">Expenses</TabsTrigger>
+            <TabsTrigger value="all">Todos</TabsTrigger>
+            <TabsTrigger value="ingreso">Ingresos</TabsTrigger>
+            <TabsTrigger value="gasto">Gastos</TabsTrigger>
           </TabsList>
           <TabsContent value="all">
             {renderTable(entries)}
@@ -185,14 +186,14 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete this entry.
+                Esta acción no se puede deshacer. Esto eliminará permanentemente este registro.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setEntryToDelete(null)}>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+              <AlertDialogCancel onClick={() => setEntryToDelete(null)}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete}>Eliminar</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

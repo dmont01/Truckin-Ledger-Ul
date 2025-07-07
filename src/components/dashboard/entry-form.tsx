@@ -37,10 +37,10 @@ interface EntryFormProps {
 }
 
 const formSchema = z.object({
-  description: z.string().min(2, { message: 'Description must be at least 2 characters.' }).max(100),
-  amount: z.coerce.number().positive({ message: 'Amount must be positive.' }),
-  type: z.enum(['ingreso', 'gasto'], { required_error: 'You need to select a type.' }),
-  category: z.string({ required_error: 'Please select a category.' }),
+  description: z.string().min(2, { message: 'La descripción debe tener al menos 2 caracteres.' }).max(100),
+  amount: z.coerce.number().positive({ message: 'El monto debe ser positivo.' }),
+  type: z.enum(['ingreso', 'gasto'], { required_error: 'Debes seleccionar un tipo.' }),
+  category: z.string({ required_error: 'Por favor, selecciona una categoría.' }),
 });
 
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
@@ -77,7 +77,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+      toast({ variant: 'destructive', title: 'Error', description: 'Debes iniciar sesión.' });
       return;
     }
 
@@ -88,7 +88,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       } else {
         guestData.addEntry(data);
       }
-      toast({ title: 'Success', description: `Entry ${entry ? 'updated' : 'added'} successfully.` });
+      toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });
       onClose();
       return;
     }
@@ -97,9 +97,9 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
     const error = entry ? await updateEntry(entry.id!, data) : await addEntry(data);
 
     if (error) {
-      toast({ variant: 'destructive', title: 'Error', description: `Failed to ${entry ? 'update' : 'add'} entry.` });
+      toast({ variant: 'destructive', title: 'Error', description: `Error al ${entry ? 'actualizar' : 'añadir'} el registro.` });
     } else {
-      toast({ title: 'Success', description: `Entry ${entry ? 'updated' : 'added'} successfully.` });
+      toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });
       onClose();
     }
   }
@@ -108,9 +108,9 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{entry ? 'Edit Entry' : 'Add New Entry'}</DialogTitle>
+          <DialogTitle>{entry ? 'Editar Registro' : 'Añadir Nuevo Registro'}</DialogTitle>
           <DialogDescription>
-            {entry ? 'Update the details of your transaction.' : 'Fill in the details for your new transaction.'}
+            {entry ? 'Actualiza los detalles de tu transacción.' : 'Completa los detalles de tu nueva transacción.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -120,9 +120,9 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Descripción</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Diesel fill-up" {...field} />
+                    <Input placeholder="Ej: Tanqueo de ACPM" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -133,7 +133,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount</FormLabel>
+                  <FormLabel>Monto</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="0.00" {...field} />
                   </FormControl>
@@ -146,7 +146,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="type"
               render={({ field }) => (
                 <FormItem className="space-y-3">
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>Tipo</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
@@ -157,13 +157,13 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
                         <FormControl>
                           <RadioGroupItem value="ingreso" />
                         </FormControl>
-                        <FormLabel className="font-normal">Income</FormLabel>
+                        <FormLabel className="font-normal">Ingreso</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>
                           <RadioGroupItem value="gasto" />
                         </FormControl>
-                        <FormLabel className="font-normal">Expense</FormLabel>
+                        <FormLabel className="font-normal">Gasto</FormLabel>
                       </FormItem>
                     </RadioGroup>
                   </FormControl>
@@ -176,11 +176,11 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>Categoría</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger disabled={categories.length === 0}>
-                        <SelectValue placeholder={categories.length > 0 ? "Select a category" : "Please add a category first"} />
+                        <SelectValue placeholder={categories.length > 0 ? "Selecciona una categoría" : "Por favor, añade una categoría primero"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -197,10 +197,10 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
             />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
+                Cancelar
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+                {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
               </Button>
             </DialogFooter>
           </form>

@@ -25,9 +25,10 @@ export function SummaryCards({ entries }: SummaryCardsProps) {
   }, [entries]);
   
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('es-CO', {
         style: 'currency',
-        currency: 'USD',
+        currency: 'COP',
+        minimumFractionDigits: 0,
     }).format(amount);
   }
 
@@ -35,34 +36,34 @@ export function SummaryCards({ entries }: SummaryCardsProps) {
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Card className="shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Income</CardTitle>
+          <CardTitle className="text-sm font-medium">Ingresos Totales</CardTitle>
           <ArrowUpCircle className="h-5 w-5 text-green-500" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{formatCurrency(totalIncome)}</div>
-          <p className="text-xs text-muted-foreground">Total amount received</p>
+          <p className="text-xs text-muted-foreground">Monto total recibido</p>
         </CardContent>
       </Card>
       <Card className="shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
+          <CardTitle className="text-sm font-medium">Gastos Totales</CardTitle>
           <ArrowDownCircle className="h-5 w-5 text-red-500" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{formatCurrency(totalExpenses)}</div>
-           <p className="text-xs text-muted-foreground">Total amount spent</p>
+           <p className="text-xs text-muted-foreground">Monto total gastado</p>
         </CardContent>
       </Card>
       <Card className="shadow-sm bg-primary/5">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Net Balance</CardTitle>
+          <CardTitle className="text-sm font-medium">Saldo Neto</CardTitle>
           <DollarSign className="h-5 w-5 text-primary" />
         </CardHeader>
         <CardContent>
           <div className={`text-2xl font-bold ${netBalance >= 0 ? 'text-primary' : 'text-destructive'}`}>
             {formatCurrency(netBalance)}
           </div>
-           <p className="text-xs text-muted-foreground">Your current financial standing</p>
+           <p className="text-xs text-muted-foreground">Tu estado financiero actual</p>
         </CardContent>
       </Card>
     </div>

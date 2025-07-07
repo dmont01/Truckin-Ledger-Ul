@@ -12,7 +12,7 @@
     "rewrites": [
       {
         "source": "**",
-        "apphosting": "truckin-ledger"
+        "apphosting": "control-camionero"
       }
     ]
   }

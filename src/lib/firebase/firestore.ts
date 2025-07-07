@@ -10,12 +10,12 @@ import { db } from './config';
 import { COLLECTIONS } from '../constants';
 
 const notConfiguredError = () => {
-  const err = new Error('Firebase is not configured.');
+  const err = new Error('Firebase no está configurado.');
   console.error(err);
   return err;
 };
 
-// --- Truck Entries ---
+// --- Registros de Camión ---
 
 export async function addEntry(data: {
   description: string;
@@ -32,7 +32,7 @@ export async function addEntry(data: {
     });
     return null;
   } catch (error) {
-    console.error('Error adding entry:', error);
+    console.error('Error al añadir el registro:', error);
     return error;
   }
 }
@@ -52,7 +52,7 @@ export async function updateEntry(
     await updateDoc(entryRef, data);
     return null;
   } catch (error) {
-    console.error('Error updating entry:', error);
+    console.error('Error al actualizar el registro:', error);
     return error;
   }
 }
@@ -64,12 +64,12 @@ export async function deleteEntry(entryId: string) {
     await deleteDoc(entryRef);
     return null;
   } catch (error) {
-    console.error('Error deleting entry:', error);
+    console.error('Error al eliminar el registro:', error);
     return error;
   }
 }
 
-// --- Truck Categories ---
+// --- Categorías de Camión ---
 
 export async function addCategory(data: { name: string; userId: string }) {
   if (!db) return notConfiguredError();
@@ -80,7 +80,7 @@ export async function addCategory(data: { name: string; userId: string }) {
     });
     return null;
   } catch (error) {
-    console.error('Error adding category:', error);
+    console.error('Error al añadir la categoría:', error);
     return error;
   }
 }
@@ -92,7 +92,7 @@ export async function deleteCategory(categoryId: string) {
     await deleteDoc(categoryRef);
     return null;
   } catch (error) {
-    console.error('Error deleting category:', error);
+    console.error('Error al eliminar la categoría:', error);
     return error;
   }
 }

@@ -1,32 +1,32 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for generating a financial summary from transaction records.
+ * @fileOverview Este archivo define un flujo de Genkit para generar un resumen financiero a partir de registros de transacciones.
  *
- * - generateFinancialSummary - A function that takes a list of transaction records and returns a financial summary.
- * - GenerateFinancialSummaryInput - The input type for the generateFinancialSummary function.
- * - GenerateFinancialSummaryOutput - The return type for the generateFinancialSummary function.
+ * - generateFinancialSummary - Una función que toma una lista de registros de transacciones y devuelve un resumen financiero.
+ * - GenerateFinancialSummaryInput - El tipo de entrada para la función generateFinancialSummary.
+ * - GenerateFinancialSummaryOutput - El tipo de retorno para la función generateFinancialSummary.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const TransactionRecordSchema = z.object({
-  description: z.string().describe('Description of the transaction.'),
-  amount: z.number().describe('The amount of the transaction.'),
-  type: z.enum(['ingreso', 'gasto']).describe('Type of transaction: ingreso (income) or gasto (expense).'),
-  category: z.string().describe('Category of the transaction.'),
-  userId: z.string().describe('ID of the user who created the record.'),
-  timestamp: z.number().describe('Timestamp of the transaction.'),
+  description: z.string().describe('Descripción de la transacción.'),
+  amount: z.number().describe('El monto de la transacción.'),
+  type: z.enum(['ingreso', 'gasto']).describe('Tipo de transacción: ingreso o gasto.'),
+  category: z.string().describe('Categoría de la transacción.'),
+  userId: z.string().describe('ID del usuario que creó el registro.'),
+  timestamp: z.number().describe('Fecha y hora de la transacción.'),
 });
 
 const GenerateFinancialSummaryInputSchema = z.object({
-  records: z.array(TransactionRecordSchema).describe('An array of transaction records.'),
+  records: z.array(TransactionRecordSchema).describe('Un arreglo de registros de transacciones.'),
 });
 export type GenerateFinancialSummaryInput = z.infer<typeof GenerateFinancialSummaryInputSchema>;
 
 const GenerateFinancialSummaryOutputSchema = z.object({
-  summary: z.string().describe('A summary of the financial records.'),
+  summary: z.string().describe('Un resumen de los registros financieros.'),
 });
 export type GenerateFinancialSummaryOutput = z.infer<typeof GenerateFinancialSummaryOutputSchema>;
 
@@ -38,14 +38,14 @@ const prompt = ai.definePrompt({
   name: 'generateFinancialSummaryPrompt',
   input: {schema: GenerateFinancialSummaryInputSchema},
   output: {schema: GenerateFinancialSummaryOutputSchema},
-  prompt: `You are a financial analyst. Generate a concise financial summary based on the following transaction records. Be specific and use the amounts provided.
+  prompt: `Eres un analista financiero. Genera un resumen financiero conciso basado en los siguientes registros de transacciones. Sé específico y utiliza los montos proporcionados.
 
-Transaction Records:
+Registros de Transacciones:
 {{#each records}}
-  - Description: {{description}}, Amount: {{amount}}, Type: {{type}}, Category: {{category}}
+  - Descripción: {{description}}, Monto: {{amount}}, Tipo: {{type}}, Categoría: {{category}}
 {{/each}}
 
-Summary: `,
+Resumen: `,
 });
 
 const generateFinancialSummaryFlow = ai.defineFlow(

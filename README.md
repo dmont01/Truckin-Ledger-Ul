@@ -1,68 +1,68 @@
-# Truckin' Ledger
+# Control Camionero
 
-Welcome to Truckin' Ledger, a comprehensive web application for managing truck accounting. Built with Next.js, Firebase, and Tailwind CSS, this app helps you track income and expenses with ease. It also features an AI-powered financial summary generator to give you intelligent insights into your finances.
+Bienvenido a Control Camionero, una aplicación web completa para la gestión de la contabilidad de camiones. Construida con Next.js, Firebase y Tailwind CSS, esta aplicación te ayuda a rastrear ingresos y gastos con facilidad. También cuenta con un generador de resúmenes financieros impulsado por IA para darte información inteligente sobre tus finanzas.
 
-## Features
+## Características
 
-- **Google Authentication**: Securely sign in with your Google account.
-- **Real-time Database**: Uses Firebase Firestore to keep your data synced across all sessions.
-- **Income/Expense Tracking**: A simple form to add new transactions.
-- **Customizable Categories**: Create your own categories to organize your transactions.
-- **Dashboard Overview**: At-a-glance view of your total income, expenses, and net balance.
-- **Transaction History**: View, edit, and delete all your past records.
-- **AI Financial Summary**: Generate an intelligent financial summary of your records using the Gemini API.
+- **Autenticación de Google**: Inicia sesión de forma segura con tu cuenta de Google.
+- **Base de datos en tiempo real**: Utiliza Firebase Firestore para mantener tus datos sincronizados en todas las sesiones.
+- **Seguimiento de Ingresos/Gastos**: Un formulario sencillo para añadir nuevas transacciones.
+- **Categorías Personalizables**: Crea tus propias categorías para organizar tus transacciones.
+- **Resumen en el Panel de Control**: Vista rápida de tus ingresos totales, gastos y saldo neto.
+- **Historial de Transacciones**: Visualiza, edita y elimina todos tus registros anteriores.
+- **Resumen Financiero con IA**: Genera un resumen financiero inteligente de tus registros utilizando la API de Gemini.
 
-## Getting Started
+## Cómo Empezar
 
-Follow these instructions to get a copy of the project up and running on your local machine for development and testing purposes.
+Sigue estas instrucciones para obtener una copia del proyecto y ponerla en marcha en tu máquina local para fines de desarrollo y prueba.
 
-### Prerequisites
+### Prerrequisitos
 
-- Node.js (v18 or later)
-- npm, yarn, or pnpm
-- A Firebase project
+- Node.js (v18 o posterior)
+- npm, yarn, o pnpm
+- Un proyecto de Firebase
 
-### Installation & Setup
+### Instalación y Configuración
 
-1.  **Clone the repository:**
+1.  **Clona el repositorio:**
     ```bash
-    git clone <your-repository-url>
-    cd truckin-ledger
+    git clone <la-url-de-tu-repositorio>
+    cd control-camionero
     ```
 
-2.  **Install dependencies:**
+2.  **Instala las dependencias:**
     ```bash
     npm install
     ```
 
-3.  **Set up Firebase:**
-    - Create a new project on the [Firebase Console](https://console.firebase.google.com/).
-    - In your project, go to **Project settings** > **General**.
-    - Under "Your apps", click on the Web icon (`</>`) to add a new web app.
-    - Give it a nickname and click "Register app".
-    - You will be given a `firebaseConfig` object. You'll need these values for the next step.
-    - Enable **Google Sign-In**: Go to **Authentication** > **Sign-in method** and enable the "Google" provider.
-    - Set up **Firestore**: Go to the **Firestore Database** section, create a database, and start in **production mode**.
+3.  **Configura Firebase:**
+    - Crea un nuevo proyecto en la [Consola de Firebase](https://console.firebase.google.com/).
+    - En tu proyecto, ve a **Configuración del proyecto** > **General**.
+    - En "Tus apps", haz clic en el icono de Web (`</>`) para añadir una nueva aplicación web.
+    - Dale un apodo y haz clic en "Registrar app".
+    - Se te proporcionará un objeto `firebaseConfig`. Necesitarás estos valores para el siguiente paso.
+    - Habilita el **Inicio de sesión con Google**: Ve a **Authentication** > **Sign-in method** y habilita el proveedor "Google".
+    - Configura **Firestore**: Ve a la sección **Firestore Database**, crea una base de datos y comienza en **modo de producción**.
 
-4.  **Configure Environment Variables:**
-    - A file named `.env.local` has been created for you in the root of your project.
-    - Open the `.env.local` file and replace the placeholder values with your actual Firebase project credentials from the `firebaseConfig` object:
+4.  **Configura las Variables de Entorno:**
+    - Se ha creado un archivo llamado `.env.local` para ti en la raíz de tu proyecto.
+    - Abre el archivo `.env.local` y reemplaza los valores de ejemplo con las credenciales reales de tu proyecto de Firebase del objeto `firebaseConfig`:
       ```env
-      NEXT_PUBLIC_FIREBASE_API_KEY="your-api-key"
-      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your-auth-domain"
-      NEXT_PUBLIC_FIREBASE_PROJECT_ID="your-project-id"
-      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="your-storage-bucket"
-      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-messaging-sender-id"
-      NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"
+      NEXT_PUBLIC_FIREBASE_API_KEY="tu-api-key"
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="tu-auth-domain"
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID="tu-project-id"
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="tu-storage-bucket"
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="tu-messaging-sender-id"
+      NEXT_PUBLIC_FIREBASE_APP_ID="tu-app-id"
       ```
 
-5.  **Firestore Security Rules:**
-    - This project includes a `firestore.rules` file with security rules that ensure users can only access their own data.
-    - These rules will be deployed automatically when you deploy your app to Firebase Hosting.
+5.  **Reglas de Seguridad de Firestore:**
+    - Este proyecto incluye un archivo `firestore.rules` con reglas de seguridad que garantizan que los usuarios solo puedan acceder a sus propios datos.
+    - Estas reglas se desplegarán automáticamente cuando despliegues tu aplicación en Firebase Hosting.
 
-6.  **Run the development server:**
+6.  **Ejecuta el servidor de desarrollo:**
     ```bash
     npm run dev
     ```
 
-Open [http://localhost:9002](http://localhost:9002) with your browser to see the result.
+Abre [http://localhost:9002](http://localhost:9002) con tu navegador para ver el resultado.

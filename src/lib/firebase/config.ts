@@ -2,30 +2,29 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-// See: https://firebase.google.com/docs/web/setup#config-object
+// Para el SDK de Firebase JS v7.20.0 y posteriores, measurementId es opcional
+// Ver: https://firebase.google.com/docs/web/setup#config-object
 const firebaseConfig = {
-  apiKey: "AIzaSyCQMv5F0wMNVyUxd6nGqQuKndZDqxQqj-s",
-  authDomain: "truckin--legder-ui.firebaseapp.com",
-  projectId: "truckin--legder-ui",
-  storageBucket: "truckin--legder-ui.firebasestorage.app",
-  messagingSenderId: "87249543905",
-  appId: "1:87249543905:web:bd6762b8b7008143e88da0",
-  measurementId: "G-BJ6SF2C0BD"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// --- INSTRUCTIONS ---
-// To get started, create a `.env.local` file in the root of your project
-// and add your Firebase configuration details:
+// --- INSTRUCCIONES ---
+// Para empezar, crea un archivo `.env.local` en la raíz de tu proyecto
+// y añade los detalles de configuración de Firebase:
 //
-// NEXT_PUBLIC_FIREBASE_API_KEY="your-api-key"
-// NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your-auth-domain"
-// NEXT_PUBLIC_FIREBASE_PROJECT_ID="your-project-id"
-// NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="your-storage-bucket"
-// NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-messaging-sender-id"
-// NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"
+// NEXT_PUBLIC_FIREBASE_API_KEY="tu-api-key"
+// NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="tu-auth-domain"
+// NEXT_PUBLIC_FIREBASE_PROJECT_ID="tu-project-id"
+// NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="tu-storage-bucket"
+// NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="tu-messaging-sender-id"
+// NEXT_PUBLIC_FIREBASE_APP_ID="tu-app-id"
 //
-// You can find these details in your Firebase project settings.
+// Puedes encontrar estos detalles en la configuración de tu proyecto de Firebase.
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
@@ -34,7 +33,7 @@ let db: Firestore | null = null;
 const isFirebaseConfigured =
   !!firebaseConfig.apiKey &&
   !!firebaseConfig.projectId &&
-  firebaseConfig.apiKey !== 'your-api-key';
+  !firebaseConfig.apiKey.startsWith('your-api-key');
 
 if (isFirebaseConfigured) {
   try {
@@ -42,11 +41,11 @@ if (isFirebaseConfigured) {
     auth = getAuth(app);
     db = getFirestore(app);
   } catch (e) {
-    console.error('Failed to initialize Firebase', e);
+    console.error('Error al inicializar Firebase', e);
   }
 } else {
   console.warn(
-    'Firebase config is not provided or is incomplete. Please add your Firebase project credentials to .env.local. The app will not function correctly.'
+    'La configuración de Firebase no se proporcionó o está incompleta. Por favor, añade las credenciales de tu proyecto de Firebase a .env.local. La aplicación no funcionará correctamente.'
   );
 }
 

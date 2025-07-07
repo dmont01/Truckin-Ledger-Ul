@@ -2,26 +2,27 @@
 
 import { createContext, useEffect, useState, ReactNode, useCallback, useMemo } from 'react';
 import { type User } from 'firebase/auth';
-import { isFirebaseConfigured } from '@/lib/firebase/config';
+import { isFirebaseConfigured, auth } from '@/lib/firebase/config';
+import { onAuthStateChanged } from 'firebase/auth';
 import type { TruckCategory, TruckEntry, WithId } from '@/types';
 import { Timestamp } from 'firebase/firestore';
 
-// Mock data for guest mode
+// Datos de ejemplo para el modo invitado
 const mockCategories: WithId<TruckCategory>[] = [
-  { id: 'cat-1', name: 'Fuel', userId: 'guest-user-id', timestamp: Timestamp.now() },
-  { id: 'cat-2', name: 'Maintenance', userId: 'guest-user-id', timestamp: Timestamp.now() },
-  { id: 'cat-3', name: 'Food', userId: 'guest-user-id', timestamp: Timestamp.now() },
-  { id: 'cat-4', name: 'Freight Payment', userId: 'guest-user-id', timestamp: Timestamp.now() },
+  { id: 'cat-1', name: 'Combustible', userId: 'guest-user-id', timestamp: Timestamp.now() },
+  { id: 'cat-2', name: 'Mantenimiento', userId: 'guest-user-id', timestamp: Timestamp.now() },
+  { id: 'cat-3', name: 'Alimentación', userId: 'guest-user-id', timestamp: Timestamp.now() },
+  { id: 'cat-4', name: 'Pago de Flete', userId: 'guest-user-id', timestamp: Timestamp.now() },
 ];
 
 const mockEntries: WithId<TruckEntry>[] = [
-    { id: 'entry-1', description: 'Diesel at Loves', amount: 450.25, type: 'gasto', category: 'Fuel', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400 * 2, 0) },
-    { id: 'entry-2', description: 'Load from Dallas to ATL', amount: 2200, type: 'ingreso', category: 'Freight Payment', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400 * 3, 0) },
-    { id: 'entry-3', description: 'Oil change and inspection', amount: 275.50, type: 'gasto', category: 'Maintenance', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400, 0) },
-    { id: 'entry-4', description: 'Lunch on the road', amount: 18.90, type: 'gasto', category: 'Food', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000), 0) },
+    { id: 'entry-1', description: 'ACPM en estación Terpel', amount: 850000, type: 'gasto', category: 'Combustible', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400 * 2, 0) },
+    { id: 'entry-2', description: 'Carga de Bogotá a Cali', amount: 4500000, type: 'ingreso', category: 'Pago de Flete', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400 * 3, 0) },
+    { id: 'entry-3', description: 'Cambio de aceite e inspección', amount: 350000, type: 'gasto', category: 'Mantenimiento', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000) - 86400, 0) },
+    { id: 'entry-4', description: 'Almuerzo en carretera', amount: 25000, type: 'gasto', category: 'Alimentación', userId: 'guest-user-id', timestamp: new Timestamp(Math.floor(Date.now() / 1000), 0) },
 ];
 
-// Sort mock entries by timestamp desc
+// Ordenar registros de ejemplo por fecha descendente
 mockEntries.sort((a, b) => b.timestamp.seconds - a.timestamp.seconds);
 
 
@@ -52,16 +53,16 @@ export const AuthContext = createContext<AuthContextType>({
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const guestUser = {
     uid: 'guest-user-id',
-    displayName: 'Guest User',
+    displayName: 'Usuario Invitado',
     email: 'guest@example.com',
     photoURL: `https://avatar.vercel.sh/guest-user.png`,
     isAnonymous: true,
   } as User;
 
   const [user, setUser] = useState<User | null>(guestUser);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // Inicia en false para el modo invitado
 
-  // --- Guest Mode State Management ---
+  // --- Gestión de estado para el modo invitado ---
   const [guestEntries, setGuestEntries] = useState<WithId<TruckEntry>[]>(mockEntries);
   const [guestCategories, setGuestCategories] = useState<WithId<TruckCategory>[]>(mockCategories);
 
@@ -109,8 +110,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   } : null, [user, guestEntries, guestCategories, addGuestEntry, updateGuestEntry, deleteGuestEntry, addGuestCategory, deleteGuestCategory]);
 
 
-  // --- To restore Firebase authentication, comment out the lines for guestUser and useState above ---
-  // --- and uncomment the entire `useEffect` block below.              ---
+  // --- Para restaurar la autenticación con Firebase, comenta las líneas para guestUser y useState de arriba ---
+  // --- y descomenta todo el bloque `useEffect` de abajo.              ---
   // const [user, setUser] = useState<User | null>(null);
   // const [loading, setLoading] = useState(true);
 

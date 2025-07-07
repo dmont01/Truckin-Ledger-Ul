@@ -25,7 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const handleSignOut = async () => {
     if (user?.isAnonymous) {
-      // In guest mode, simply reload to restart the session.
+      // En modo invitado, simplemente recarga para reiniciar la sesión.
       window.location.reload();
       return;
     }
@@ -33,11 +33,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (error) {
       toast({
         variant: 'destructive',
-        title: 'Sign Out Failed',
+        title: 'Error al cerrar sesión',
         description: error,
       });
     }
-    // On success, the AuthProvider will handle the redirect
+    // En caso de éxito, el AuthProvider se encargará de la redirección
   };
 
   return (
@@ -48,7 +48,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3">
               <TruckinLedgerIcon />
               <div className="flex flex-col">
-                <span className="text-lg font-semibold font-headline">Truckin' Ledger</span>
+                <span className="text-lg font-semibold font-headline">Control Camionero</span>
               </div>
             </div>
           </SidebarHeader>
@@ -57,7 +57,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem>
                 <SidebarMenuButton isActive>
                   <LayoutDashboard />
-                  Dashboard
+                  Panel de Control
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -71,7 +71,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col text-sm">
-                <span className="font-semibold text-muted-foreground truncate">{user?.displayName ?? 'Guest User'}</span>
+                <span className="font-semibold text-muted-foreground truncate">{user?.displayName ?? 'Usuario Invitado'}</span>
                 <span className="text-xs text-muted-foreground truncate">{user?.email}</span>
               </div>
               <Button variant="ghost" size="icon" className="ml-auto" onClick={handleSignOut}>
