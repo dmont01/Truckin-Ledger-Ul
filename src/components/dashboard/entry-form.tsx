@@ -45,7 +45,7 @@ const formSchema = z.object({
 
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
-  const { user, guestData } = useAuth();
+  const { user } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -78,18 +78,6 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
       toast({ variant: 'destructive', title: 'Error', description: 'Debes iniciar sesión.' });
-      return;
-    }
-
-    if (user.isAnonymous && guestData) {
-      const data = { ...values };
-      if (entry) {
-        guestData.updateEntry(entry.id!, data);
-      } else {
-        guestData.addEntry(data);
-      }
-      toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });
-      onClose();
       return;
     }
 

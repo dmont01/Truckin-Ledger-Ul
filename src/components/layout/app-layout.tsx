@@ -24,11 +24,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   const handleSignOut = async () => {
-    if (user?.isAnonymous) {
-      // En modo invitado, simplemente recarga para reiniciar la sesión.
-      window.location.reload();
-      return;
-    }
     const error = await signOutHandler();
     if (error) {
       toast({
@@ -71,7 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col text-sm">
-                <span className="font-semibold text-muted-foreground truncate">{user?.displayName ?? 'Usuario Invitado'}</span>
+                <span className="font-semibold text-muted-foreground truncate">{user?.displayName ?? 'Usuario'}</span>
                 <span className="text-xs text-muted-foreground truncate">{user?.email}</span>
               </div>
               <Button variant="ghost" size="icon" className="ml-auto" onClick={handleSignOut}>

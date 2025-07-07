@@ -11,9 +11,7 @@ import { AlertTriangle } from 'lucide-react';
 export default function Home() {
   const { user, loading, firebaseConfigured } = useAuth();
 
-  // En modo invitado, el usuario es simulado, así que omitimos esta comprobación.
-  // Cuando se elimine el modo invitado, esto se mostrará si .env.local no está configurado.
-  if (!firebaseConfigured && !user?.isAnonymous) {
+  if (!firebaseConfigured) {
     return (
       <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md border-destructive">
@@ -46,8 +44,6 @@ export default function Home() {
     );
   }
 
-  // El modo invitado proporcionará un usuario simulado, por lo que esto será verdadero.
-  // Para restaurar la autenticación, elimina el modo invitado de auth-context.tsx
   if (!user) {
     return <AuthForm />;
   }

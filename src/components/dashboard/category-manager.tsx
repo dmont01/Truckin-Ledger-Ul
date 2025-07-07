@@ -31,14 +31,13 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const { user, guestData } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCategoryName.trim() || !user) return;
 
-    // Comprobar si el nombre de la categoría ya existe (insensible a mayúsculas/minúsculas)
     if (categories.some(c => c.name.toLowerCase() === newCategoryName.trim().toLowerCase())) {
         toast({
             variant: 'destructive',
@@ -50,51 +49,37 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
 
     setIsSubmitting(true);
     
-    if (user.isAnonymous && guestData) {
-        guestData.addCategory({ name: newCategoryName.trim() });
-        toast({ title: 'Éxito', description: 'Categoría añadida con éxito.' });
-        setNewCategoryName('');
+    const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Error al añadir la categoría.',
+      });
     } else {
-        const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
-        if (error) {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'Error al añadir la categoría.',
-          });
-        } else {
-          toast({
-            title: 'Éxito',
-            description: 'Categoría añadida con éxito.',
-          });
-          setNewCategoryName('');
-        }
+      toast({
+        title: 'Éxito',
+        description: 'Categoría añadida con éxito.',
+      });
+      setNewCategoryName('');
     }
     
     setIsSubmitting(false);
   };
   
   const handleDeleteCategory = async (categoryId: string) => {
-    if (user?.isAnonymous && guestData) {
-        guestData.deleteCategory(categoryId);
+    const error = await deleteCategory(categoryId);
+    if(error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Error al eliminar la categoría.",
+        });
+    } else {
         toast({
             title: "Éxito",
             description: "Categoría eliminada.",
         });
-    } else {
-        const error = await deleteCategory(categoryId);
-        if(error) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Error al eliminar la categoría.",
-            });
-        } else {
-            toast({
-                title: "Éxito",
-                description: "Categoría eliminada.",
-            });
-        }
     }
   };
 

@@ -8,5 +8,7 @@ export const useAuth = () => {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
+  // guestData is removed, so we don't need to return it.
+  // The components will now only receive user, loading, and firebaseConfigured.
   return context;
 };

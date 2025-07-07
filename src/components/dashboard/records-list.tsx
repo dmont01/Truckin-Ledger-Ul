@@ -37,7 +37,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '../ui/scroll-area';
 import { Skeleton } from '../ui/skeleton';
-import { useAuth } from '@/hooks/use-auth';
 
 interface RecordsListProps {
   entries: TruckEntry[];
@@ -50,31 +49,22 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<TruckEntry | null>(null);
   const { toast } = useToast();
-  const { user, guestData } = useAuth();
 
   const handleDelete = async () => {
     if (!entryToDelete) return;
     
-    if (user?.isAnonymous && guestData) {
-        guestData.deleteEntry(entryToDelete.id!);
-        toast({
-            title: 'Éxito',
-            description: 'Registro eliminado.',
-          });
+    const error = await deleteEntry(entryToDelete.id!);
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Error al eliminar el registro.',
+      });
     } else {
-        const error = await deleteEntry(entryToDelete.id!);
-        if (error) {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: 'Error al eliminar el registro.',
-          });
-        } else {
-          toast({
-            title: 'Éxito',
-            description: 'Registro eliminado.',
-          });
-        }
+      toast({
+        title: 'Éxito',
+        description: 'Registro eliminado.',
+      });
     }
 
     setEntryToDelete(null);

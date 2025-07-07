@@ -5,12 +5,13 @@ import { getFirestore, type Firestore } from 'firebase/firestore';
 // Para el SDK de Firebase JS v7.20.0 y posteriores, measurementId es opcional
 // Ver: https://firebase.google.com/docs/web/setup#config-object
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCQMv5F0wMNVyUxd6nGqQuKndZDqxQqj-s",
+  authDomain: "truckin--legder-ui.firebaseapp.com",
+  projectId: "truckin--legder-ui",
+  storageBucket: "truckin--legder-ui.firebasestorage.app",
+  messagingSenderId: "87249543905",
+  appId: "1:87249543905:web:bd6762b8b7008143e88da0",
+  measurementId: "G-BJ6SF2C0BD"
 };
 
 // --- INSTRUCCIONES ---
