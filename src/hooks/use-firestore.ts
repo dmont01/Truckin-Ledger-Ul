@@ -12,7 +12,7 @@ export function useCollection<T extends DocumentData>(collectionName: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user || !db) {
+    if (!user || !db || user.uid === 'guest-user') {
       setData([]);
       setLoading(false);
       return;
