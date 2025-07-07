@@ -116,7 +116,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
             <TableRow key={entry.id}>
               <TableCell className="font-medium">{entry.description}</TableCell>
               <TableCell>{entry.category}</TableCell>
-              <TableCell>{format(entry.timestamp.toDate(), 'PPP')}</TableCell>
+              <TableCell>{entry.timestamp ? format(entry.timestamp.toDate(), 'PPP') : <span className="text-muted-foreground">Processing...</span>}</TableCell>
               <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-red-600'}`}>
                 {entry.type === 'ingreso' ? '+' : '-'}${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(entry.amount)}
               </TableCell>
