@@ -17,9 +17,23 @@ import { useAuth } from '@/hooks/use-auth';
 import { signOutHandler } from '@/lib/firebase/auth';
 import { LogOut, User, LayoutDashboard } from 'lucide-react';
 import { TruckinLedgerIcon } from '../icons';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    const error = await signOutHandler();
+    if (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign Out Failed',
+        description: error,
+      });
+    }
+    // On success, the AuthProvider will handle the redirect
+  };
 
   return (
     <SidebarProvider>
@@ -46,16 +60,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarFooter>
             <div className="flex items-center gap-3">
               <Avatar>
-                <AvatarImage src={`https://avatar.vercel.sh/${user?.uid}.png`} alt="User avatar" />
+                <AvatarImage src={user?.photoURL ?? `https://avatar.vercel.sh/${user?.uid}.png`} alt="User avatar" />
                 <AvatarFallback>
                   <User />
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col text-sm">
-                <span className="font-semibold text-muted-foreground">Guest User</span>
-                <span className="text-xs text-muted-foreground truncate">{user?.uid}</span>
+                <span className="font-semibold text-muted-foreground truncate">{user?.displayName ?? 'Guest User'}</span>
+                <span className="text-xs text-muted-foreground truncate">{user?.email}</span>
               </div>
-              <Button variant="ghost" size="icon" className="ml-auto" onClick={signOutHandler}>
+              <Button variant="ghost" size="icon" className="ml-auto" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
               </Button>
             </div>

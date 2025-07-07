@@ -1,17 +1,34 @@
-import { signInAnonymously, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { auth } from './config';
 
-export async function signInAnonymouslyHandler() {
-  // Bypassed to allow app preview.
-  console.log('Sign-in is currently bypassed.');
-  return null;
+export async function signInWithGoogle() {
+  if (!auth) {
+    const error = 'Firebase is not configured.';
+    console.error(error);
+    return { user: null, error };
+  }
+  try {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    return { user: result.user, error: null };
+  } catch (error) {
+    console.error('Google sign-in error', error);
+    return { user: null, error: 'Failed to sign in with Google.' };
+  }
 }
 
+
 export async function signOutHandler() {
-  // Bypassed to allow app preview.
-  console.log('Sign-out is currently bypassed. Reloading page.');
-  if (typeof window !== 'undefined') {
-    window.location.reload();
+  if (!auth) {
+    const error = 'Firebase is not configured.';
+    console.error(error);
+    return error;
+  };
+  try {
+    await signOut(auth);
+    return null;
+  } catch (error) {
+    console.error('Sign-out error', error);
+    return 'Failed to sign out.';
   }
-  return null;
 }
