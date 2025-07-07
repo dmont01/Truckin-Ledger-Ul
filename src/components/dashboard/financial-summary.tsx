@@ -44,7 +44,20 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
 
     setIsLoading(true);
     setSummary('');
-    const { summary: result, error } = await getFinancialSummary(entries);
+
+    // Convierte los objetos de entrada a un formato simple y serializable.
+    // El objeto Timestamp de Firestore no se puede pasar directamente a las Server Actions.
+    const plainEntries = entries.map(entry => ({
+      description: entry.description,
+      amount: entry.amount,
+      type: entry.type,
+      category: entry.category,
+      userId: entry.userId,
+      timestamp: entry.timestamp.toMillis(),
+    }));
+    
+    const { summary: result, error } = await getFinancialSummary(plainEntries);
+
     if (error) {
       toast({
         variant: 'destructive',

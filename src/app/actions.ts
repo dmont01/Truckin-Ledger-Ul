@@ -9,15 +9,11 @@ import type { TruckEntry } from '@/types';
  * @param records - Un arreglo de registros de transacciones.
  * @returns Un objeto con el resumen o un mensaje de error.
  */
-export async function getFinancialSummary(records: TruckEntry[]) {
+export async function getFinancialSummary(records: Omit<TruckEntry, 'id' | 'timestamp'>[]) {
   // Asegúrate de que los registros sean objetos planos para el flujo de IA
   const plainRecords = records.map(r => ({
-    description: r.description,
-    amount: r.amount,
-    type: r.type,
-    category: r.category,
-    userId: r.userId,
-    timestamp: r.timestamp.toMillis(), // Convierte el Timestamp de Firestore a número
+    ...r,
+    timestamp: (r as any).timestamp, // El timestamp ya es un número del cliente
   }));
 
   try {
