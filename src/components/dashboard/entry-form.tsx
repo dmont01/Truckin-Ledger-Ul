@@ -75,12 +75,10 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
   }, [entry, form, isOpen]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const data = { ...values, userId: 'local-user' };
-    
     if (entry) {
-      updateEntry(entry.id!, data);
+      updateEntry(entry.id!, values);
     } else {
-      addEntry(data);
+      addEntry(values);
     }
 
     toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });

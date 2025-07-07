@@ -48,7 +48,7 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
 
     setIsSubmitting(true);
     
-    addCategory({ name: newCategoryName.trim(), userId: 'local-user' });
+    addCategory({ name: newCategoryName.trim() });
     
     toast({
       title: 'Éxito',

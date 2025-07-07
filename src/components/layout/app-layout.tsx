@@ -11,10 +11,20 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { Users, LayoutDashboard } from 'lucide-react';
+import { LayoutDashboard, LogOut } from 'lucide-react';
 import { TruckinLedgerIcon } from '../icons';
+import { useData } from '@/hooks/use-auth';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Button } from '../ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, signOut } = useData();
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  }
 
   return (
     <SidebarProvider>
@@ -39,15 +49,32 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <div className="flex items-center gap-3">
-               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Users className="h-5 w-5 text-muted-foreground" />
-                </div>
-              <div className="flex flex-col text-sm">
-                <span className="font-semibold text-muted-foreground truncate">Modo Local</span>
-                <span className="text-xs text-muted-foreground truncate">Los datos no se guardan en la nube.</span>
-              </div>
-            </div>
+             {user && (
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                         <Button variant="ghost" className="w-full justify-start p-2 h-auto">
+                            <div className="flex items-center gap-3 w-full">
+                                <Avatar className="h-9 w-9">
+                                    <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'Usuario'} />
+                                    <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col text-sm text-left overflow-hidden">
+                                    <span className="font-semibold text-sidebar-foreground truncate">{user.displayName ?? 'Usuario'}</span>
+                                    <span className="text-xs text-muted-foreground truncate">{user.email ?? 'Sin correo'}</span>
+                                </div>
+                            </div>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="top" align="start" className="w-56">
+                        <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={signOut}>
+                            <LogOut className="mr-2 h-4 w-4" />
+                            <span>Cerrar sesión</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="bg-background">{children}</SidebarInset>

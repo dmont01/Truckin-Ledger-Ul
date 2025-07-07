@@ -1,36 +1,31 @@
 'use client';
 
-import { createContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import type { User } from 'firebase/auth';
+import { collection, onSnapshot, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from '@/lib/firebase/config';
+import * as firestoreApi from '@/lib/firebase/firestore';
 import type { TruckEntry, TruckCategory, WithId } from '@/types';
-
-// Initial data for guest mode
-const GUEST_CATEGORIES: WithId<TruckCategory>[] = [
-  { id: 'cat-1', name: 'Combustible', userId: 'local-user', timestamp: new Date() },
-  { id: 'cat-2', name: 'Peajes', userId: 'local-user', timestamp: new Date() },
-  { id: 'cat-3', name: 'Mantenimiento', userId: 'local-user', timestamp: new Date() },
-  { id: 'cat-4', name: 'Ingresos por Flete', userId: 'local-user', timestamp: new Date() },
-];
-
-const GUEST_ENTRIES: WithId<TruckEntry>[] = [
-  { id: 'entry-1', description: 'Tanqueo ACPM Terpel', amount: 350000, type: 'gasto', category: 'Combustible', userId: 'local-user', timestamp: new Date(new Date().setDate(new Date().getDate() - 2)) },
-  { id: 'entry-2', description: 'Peaje Guarne', amount: 25000, type: 'gasto', category: 'Peajes', userId: 'local-user', timestamp: new Date(new Date().setDate(new Date().getDate() - 1)) },
-  { id: 'entry-3', description: 'Pago flete Bogotá-Medellín', amount: 2500000, type: 'ingreso', category: 'Ingresos por Flete', userId: 'local-user', timestamp: new Date(new Date().setDate(new Date().getDate() - 5)) },
-  { id: 'entry-4', description: 'Cambio de aceite', amount: 120000, type: 'gasto', category: 'Mantenimiento', userId: 'local-user', timestamp: new Date(new Date().setDate(new Date().getDate() - 10)) },
-];
-
+import { COLLECTIONS } from '@/lib/constants';
+import { signOutHandler } from '@/lib/firebase/auth';
+import AuthForm from '@/components/auth/auth-form';
+import { Spinner } from '@/components/ui/spinner';
 
 interface DataContextType {
+  user: User | null;
   entries: WithId<TruckEntry>[];
   categories: WithId<TruckCategory>[];
   loading: boolean;
-  addEntry: (entry: Omit<TruckEntry, 'id' | 'timestamp'>) => void;
+  addEntry: (entry: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => void;
   updateEntry: (id: string, entry: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => void;
   deleteEntry: (id: string) => void;
-  addCategory: (category: Omit<TruckCategory, 'id' | 'timestamp'>) => void;
+  addCategory: (category: Omit<TruckCategory, 'id' | 'timestamp' | 'userId'>) => void;
   deleteCategory: (id: string) => void;
+  signOut: () => Promise<void>;
 }
 
 export const DataContext = createContext<DataContextType>({
+  user: null,
   entries: [],
   categories: [],
   loading: true,
@@ -39,70 +34,123 @@ export const DataContext = createContext<DataContextType>({
   deleteEntry: () => {},
   addCategory: () => {},
   deleteCategory: () => {},
+  signOut: async () => {},
 });
 
 export const DataProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<User | null>(null);
   const [entries, setEntries] = useState<WithId<TruckEntry>[]>([]);
   const [categories, setCategories] = useState<WithId<TruckCategory>[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate loading data
-    setTimeout(() => {
-      setEntries(GUEST_ENTRIES.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
-      setCategories(GUEST_CATEGORIES.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
+    if (!isFirebaseConfigured || !auth) {
       setLoading(false);
-    }, 500);
+      console.warn("Firebase no está configurado, la aplicación no funcionará con la nube.");
+      return;
+    }
+
+    const unsubscribe = auth.onAuthStateChanged(user => {
+      setUser(user);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const addEntry = (entry: Omit<TruckEntry, 'id' | 'timestamp'>) => {
-    const newEntry: WithId<TruckEntry> = {
-      ...entry,
-      id: `entry-${Date.now()}`,
-      timestamp: new Date(),
-    };
-    setEntries(prev => [newEntry, ...prev]);
-  };
+  useEffect(() => {
+    if (user && db) {
+      const entriesQuery = query(collection(db, COLLECTIONS.ENTRIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
+      const categoriesQuery = query(collection(db, COLLECTIONS.CATEGORIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
 
-  const updateEntry = (id: string, updatedData: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => {
-    setEntries(prev =>
-      prev.map(entry =>
-        entry.id === id ? { ...entry, ...updatedData } : entry
-      )
-    );
-  };
+      const unsubscribeEntries = onSnapshot(entriesQuery, snapshot => {
+        const entriesData = snapshot.docs.map(doc => {
+          const data = doc.data();
+          const timestamp = data.timestamp as Timestamp;
+          return {
+            id: doc.id,
+            ...data,
+            timestamp: timestamp?.toDate() ?? new Date(),
+          } as WithId<TruckEntry>;
+        });
+        setEntries(entriesData);
+      });
 
-  const deleteEntry = (id: string) => {
-    setEntries(prev => prev.filter(entry => entry.id !== id));
-  };
+      const unsubscribeCategories = onSnapshot(categoriesQuery, snapshot => {
+        const categoriesData = snapshot.docs.map(doc => {
+          const data = doc.data();
+          const timestamp = data.timestamp as Timestamp;
+          return {
+            id: doc.id,
+            ...data,
+            timestamp: timestamp?.toDate() ?? new Date(),
+          } as WithId<TruckCategory>;
+        });
+        setCategories(categoriesData);
+      });
 
-  const addCategory = (category: Omit<TruckCategory, 'id' | 'timestamp'>) => {
-    const newCategory: WithId<TruckCategory> = {
-      ...category,
-      id: `cat-${Date.now()}`,
-      timestamp: new Date(),
-    };
-    setCategories(prev => [newCategory, ...prev]);
-  };
+      return () => {
+        unsubscribeEntries();
+        unsubscribeCategories();
+      };
+    } else {
+      setEntries([]);
+      setCategories([]);
+    }
+  }, [user]);
 
-  const deleteCategory = (id: string) => {
-    setCategories(prev => prev.filter(cat => cat.id !== id));
+  const addEntry = useCallback(async (entry: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => {
+    if (user) {
+      await firestoreApi.addEntry({ ...entry, userId: user.uid });
+    }
+  }, [user]);
+
+  const updateEntry = useCallback(async (id: string, updatedData: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => {
+    await firestoreApi.updateEntry(id, updatedData);
+  }, []);
+
+  const deleteEntry = useCallback(async (id: string) => {
+    await firestoreApi.deleteEntry(id);
+  }, []);
+
+  const addCategory = useCallback(async (category: Omit<TruckCategory, 'id' | 'timestamp' | 'userId'>) => {
+    if (user) {
+      await firestoreApi.addCategory({ ...category, userId: user.uid });
+    }
+  }, [user]);
+
+  const deleteCategory = useCallback(async (id: string) => {
+    await firestoreApi.deleteCategory(id);
+  }, []);
+
+  const signOut = async () => {
+      await signOutHandler();
   };
   
   const value = {
+    user,
     entries,
     categories,
-    loading,
+    loading: loading || (!!user && (entries.length === 0 && categories.length === 0)),
     addEntry,
     updateEntry,
     deleteEntry,
     addCategory,
     deleteCategory,
+    signOut,
   };
+
+  if (loading) {
+      return (
+          <div className="flex h-screen w-full items-center justify-center bg-background">
+              <Spinner size="lg"/>
+          </div>
+      )
+  }
 
   return (
     <DataContext.Provider value={value}>
-      {children}
+      {isFirebaseConfigured && user ? children : <AuthForm />}
     </DataContext.Provider>
   );
 };
