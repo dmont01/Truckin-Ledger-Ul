@@ -15,10 +15,13 @@ import {
 import { getFinancialSummary } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { TruckEntry } from '@/types';
+import type { GenerateFinancialSummaryOutput } from '@/ai/flows/generate-financial-summary';
 import { ScrollArea } from '../ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { BrainCircuit } from 'lucide-react';
+import { BrainCircuit, TrendingUp, TrendingDown, Sparkles } from 'lucide-react';
 import { Spinner } from '../ui/spinner';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 
 interface FinancialSummaryProps {
   entries: TruckEntry[];
@@ -26,8 +29,16 @@ interface FinancialSummaryProps {
   disabled?: boolean;
 }
 
+const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 0,
+    }).format(amount);
+};
+
 export function FinancialSummary({ entries, children, disabled = false }: FinancialSummaryProps) {
-  const [summary, setSummary] = useState('');
+  const [report, setReport] = useState<GenerateFinancialSummaryOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
@@ -43,10 +54,8 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
     }
 
     setIsLoading(true);
-    setSummary('');
+    setReport(null);
 
-    // Convierte los objetos de entrada a un formato simple y serializable.
-    // El objeto Timestamp de Firestore no se puede pasar directamente a las Server Actions.
     const plainEntries = entries.map(entry => ({
       description: entry.description,
       amount: entry.amount,
@@ -56,7 +65,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
       timestamp: entry.timestamp.toMillis(),
     }));
     
-    const { summary: result, error } = await getFinancialSummary(plainEntries);
+    const { report: result, error } = await getFinancialSummary(plainEntries);
 
     if (error) {
       toast({
@@ -65,50 +74,122 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
         description: error,
       });
     } else if(result) {
-      setSummary(result);
+      setReport(result);
     }
     setIsLoading(false);
   };
+  
+  const expenseData = report?.categoryBreakdown
+    .filter((item) => item.type === 'gasto' && item.total > 0)
+    .sort((a,b) => b.total - a.total);
+    
+  const chartConfig = {
+      total: {
+        label: 'Total',
+        color: 'hsl(var(--destructive))',
+      },
+    };
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className="w-full sm:max-w-2xl">
         <SheetHeader>
-          <SheetTitle>Resumen Financiero con IA</SheetTitle>
+          <SheetTitle>Informe Financiero Detallado</SheetTitle>
           <SheetDescription>
-            Obtén un análisis inteligente de tus ingresos y gastos.
+            Un análisis inteligente de tus finanzas con gráficos y recomendaciones.
           </SheetDescription>
         </SheetHeader>
-        <div className="grid gap-4 py-4">
-          <Button onClick={handleGenerateSummary} disabled={isLoading || disabled || entries.length === 0}>
+        <div className="py-4">
+          <Button onClick={handleGenerateSummary} disabled={isLoading || disabled || entries.length === 0} className="w-full">
             {isLoading ? <Spinner size="sm"/> : <BrainCircuit className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Analizando...' : 'Generar Nuevo Resumen'}
+            {isLoading ? 'Analizando...' : 'Generar Nuevo Informe'}
           </Button>
 
-          <Card className="mt-4 min-h-[300px]">
-            <CardHeader>
-              <CardTitle>Análisis</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <div className="flex h-full min-h-[200px] items-center justify-center">
-                    <Spinner size="lg" />
-                </div>
-              ) : summary ? (
-                <ScrollArea className="h-96">
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed">{summary}</p>
-                </ScrollArea>
-              ) : (
-                <div className="flex h-full min-h-[200px] flex-col items-center justify-center text-center text-muted-foreground">
-                    <BrainCircuit className="h-12 w-12 mb-4"/>
-                    <p>Tu resumen financiero aparecerá aquí.</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <div className="mt-4">
+            {isLoading ? (
+              <div className="flex h-[60vh] items-center justify-center">
+                  <Spinner size="lg" />
+              </div>
+            ) : report ? (
+                <ScrollArea className="h-[calc(100vh-12rem)] pr-6">
+                    <div className="space-y-4">
+                        {expenseData && expenseData.length > 0 && (
+                             <Card>
+                                <CardHeader>
+                                <CardTitle>Desglose de Gastos</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                                        <BarChart accessibilityLayer data={expenseData}>
+                                            <CartesianGrid vertical={false} />
+                                            <XAxis
+                                                dataKey="category"
+                                                tickLine={false}
+                                                tickMargin={10}
+                                                axisLine={false}
+                                                tickFormatter={(value) => value.slice(0, 10)}
+                                            />
+                                            <YAxis tickFormatter={(value) => formatCurrency(Number(value)).replace('COP','').trim()}/>
+                                            <Tooltip 
+                                                cursor={false}
+                                                content={<ChartTooltipContent 
+                                                    formatter={(value) => formatCurrency(Number(value))}
+                                                    labelClassName="font-bold"
+                                                    indicator="dot"
+                                                />} 
+                                            />
+                                            <Bar dataKey="total" fill="var(--color-total)" radius={4} />
+                                        </BarChart>
+                                    </ChartContainer>
+                                </CardContent>
+                            </Card>
+                        )}
+                       
+                        <Card>
+                            <CardHeader>
+                            <CardTitle className="flex items-center"><Sparkles className="mr-2 h-5 w-5 text-primary"/>Resumen General</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{report.overallSummary}</p>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                            <CardTitle className="flex items-center"><TrendingDown className="mr-2 h-5 w-5 text-destructive"/>Análisis de Gastos</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{report.expenseAnalysis}</p>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                            <CardTitle className="flex items-center"><TrendingUp className="mr-2 h-5 w-5 text-green-500"/>Análisis de Ingresos</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{report.incomeAnalysis}</p>
+                            </CardContent>
+                        </Card>
+                         <Card>
+                            <CardHeader>
+                            <CardTitle className="flex items-center"><Sparkles className="mr-2 h-5 w-5 text-yellow-500"/>Potencial de Ahorro</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{report.savingsPotential}</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+              </ScrollArea>
+            ) : (
+              <div className="flex h-[60vh] flex-col items-center justify-center text-center text-muted-foreground">
+                  <BrainCircuit className="h-12 w-12 mb-4"/>
+                  <p>Tu informe detallado aparecerá aquí.</p>
+                  <p className="text-xs mt-2">Haz clic en "Generar Informe" para comenzar.</p>
+              </div>
+            )}
+          </div>
         </div>
-        <SheetFooter>
+        <SheetFooter className="mt-4">
           <SheetClose asChild>
             <Button variant="outline">Cerrar</Button>
           </SheetClose>

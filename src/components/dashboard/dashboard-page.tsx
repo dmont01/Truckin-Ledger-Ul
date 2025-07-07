@@ -44,7 +44,7 @@ export default function DashboardPage() {
           <FinancialSummary entries={entries} disabled={isLoading}>
             <Button variant="outline">
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-              Resumen con IA
+              Generar Informe Detallado
             </Button>
           </FinancialSummary>
           <CategoryManager categories={categories}>

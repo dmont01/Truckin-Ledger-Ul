@@ -18,9 +18,9 @@ export async function getFinancialSummary(records: Omit<TruckEntry, 'id' | 'time
 
   try {
     const result = await generateFinancialSummary({ records: plainRecords });
-    return { summary: result.summary, error: null };
+    return { report: result, error: null };
   } catch (error) {
     console.error('Error al generar el resumen financiero:', error);
-    return { summary: null, error: 'Error al generar el resumen financiero. Por favor, inténtalo de nuevo más tarde.' };
+    return { report: null, error: 'Error al generar el resumen financiero. Por favor, inténtalo de nuevo más tarde.' };
   }
 }

@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview Este archivo define un flujo de Genkit para generar un resumen financiero a partir de registros de transacciones.
+ * @fileOverview Este archivo define un flujo de Genkit para generar un informe financiero detallado a partir de registros de transacciones.
  *
- * - generateFinancialSummary - Una función que toma una lista de registros de transacciones y devuelve un resumen financiero.
+ * - generateFinancialSummary - Una función que toma una lista de registros de transacciones y devuelve un informe estructurado.
  * - GenerateFinancialSummaryInput - El tipo de entrada para la función generateFinancialSummary.
  * - GenerateFinancialSummaryOutput - El tipo de retorno para la función generateFinancialSummary.
  */
@@ -25,8 +25,18 @@ const GenerateFinancialSummaryInputSchema = z.object({
 });
 export type GenerateFinancialSummaryInput = z.infer<typeof GenerateFinancialSummaryInputSchema>;
 
+const CategoryBreakdownSchema = z.object({
+    category: z.string().describe('El nombre de la categoría.'),
+    total: z.number().describe('El monto total para esta categoría.'),
+    type: z.enum(['ingreso', 'gasto']).describe('El tipo de transacción para esta categoría.'),
+});
+
 const GenerateFinancialSummaryOutputSchema = z.object({
-  summary: z.string().describe('Un resumen de los registros financieros.'),
+  overallSummary: z.string().describe('Un resumen general de la situación financiera, mencionando el saldo neto.'),
+  incomeAnalysis: z.string().describe('Un análisis detallado de las fuentes de ingresos.'),
+  expenseAnalysis: z.string().describe('Un análisis detallado de las principales categorías de gastos.'),
+  savingsPotential: z.string().describe('Recomendaciones y áreas potenciales para ahorrar dinero.'),
+  categoryBreakdown: z.array(CategoryBreakdownSchema).describe('Un desglose de los montos totales por cada categoría y tipo.'),
 });
 export type GenerateFinancialSummaryOutput = z.infer<typeof GenerateFinancialSummaryOutputSchema>;
 
@@ -38,14 +48,21 @@ const prompt = ai.definePrompt({
   name: 'generateFinancialSummaryPrompt',
   input: {schema: GenerateFinancialSummaryInputSchema},
   output: {schema: GenerateFinancialSummaryOutputSchema},
-  prompt: `Eres un analista financiero. Genera un resumen financiero conciso basado en los siguientes registros de transacciones. Sé específico y utiliza los montos proporcionados.
+  prompt: `Eres un experto analista financiero especializado en la industria del transporte por carretera en Colombia. Tu tarea es analizar los siguientes registros de transacciones y generar un informe financiero detallado y estructurado.
 
-Registros de Transacciones:
+**Instrucciones:**
+1.  **overallSummary:** Escribe un resumen ejecutivo claro y conciso. Comienza con el saldo neto (ingresos totales - gastos totales). Luego, resume los puntos más importantes del período.
+2.  **incomeAnalysis:** Analiza las fuentes de ingresos. Si hay múltiples categorías de ingresos, compáralas. Si solo hay una, describe su importancia.
+3.  **expenseAnalysis:** Identifica las 2-3 principales categorías de gastos. Describe el impacto de estos gastos en la salud financiera general.
+4.  **savingsPotential:** Ofrece 1 o 2 recomendaciones prácticas y específicas para reducir costos o mejorar la rentabilidad, basándote en los gastos presentados.
+5.  **categoryBreakdown:** Proporciona un desglose numérico exacto del total de ingresos y gastos para CADA categoría. No omitas ninguna.
+
+**Registros de Transacciones:**
 {{#each records}}
   - Descripción: {{description}}, Monto: {{amount}}, Tipo: {{type}}, Categoría: {{category}}
 {{/each}}
 
-Resumen: `,
+Analiza los datos y proporciona la salida en el formato JSON solicitado.`,
 });
 
 const generateFinancialSummaryFlow = ai.defineFlow(
