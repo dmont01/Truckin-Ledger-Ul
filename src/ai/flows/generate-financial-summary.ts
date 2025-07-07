@@ -22,6 +22,8 @@ const TransactionRecordSchema = z.object({
 
 const GenerateFinancialSummaryInputSchema = z.object({
   records: z.array(TransactionRecordSchema).describe('Un arreglo de registros de transacciones.'),
+  month: z.string().describe('El mes para el cual se está generando el informe (ej: "Julio").'),
+  year: z.number().describe('El año para el cual se está generando el informe (ej: 2025).'),
 });
 export type GenerateFinancialSummaryInput = z.infer<typeof GenerateFinancialSummaryInputSchema>;
 
@@ -48,7 +50,7 @@ const prompt = ai.definePrompt({
   name: 'generateFinancialSummaryPrompt',
   input: {schema: GenerateFinancialSummaryInputSchema},
   output: {schema: GenerateFinancialSummaryOutputSchema},
-  prompt: `Eres un experto analista financiero especializado en la industria del transporte por carretera en Colombia. Tu tarea es analizar los siguientes registros de transacciones y generar un informe financiero detallado y estructurado.
+  prompt: `Eres un experto analista financiero especializado en la industria del transporte por carretera en Colombia. Tu tarea es analizar los siguientes registros de transacciones para **{{month}} de {{year}}** y generar un informe financiero detallado y estructurado.
 
 **Instrucciones:**
 1.  **overallSummary:** Escribe un resumen ejecutivo claro y conciso. Comienza con el saldo neto (ingresos totales - gastos totales). Luego, resume los puntos más importantes del período.
@@ -58,9 +60,13 @@ const prompt = ai.definePrompt({
 5.  **categoryBreakdown:** Proporciona un desglose numérico exacto del total de ingresos y gastos para CADA categoría. No omitas ninguna.
 
 **Registros de Transacciones:**
+{{#if records}}
 {{#each records}}
   - Descripción: {{description}}, Monto: {{amount}}, Tipo: {{type}}, Categoría: {{category}}
 {{/each}}
+{{else}}
+No se proporcionaron registros de transacciones para este período.
+{{/if}}
 
 Analiza los datos y proporciona la salida en el formato JSON solicitado.`,
 });
@@ -71,7 +77,16 @@ const generateFinancialSummaryFlow = ai.defineFlow(
     inputSchema: GenerateFinancialSummaryInputSchema,
     outputSchema: GenerateFinancialSummaryOutputSchema,
   },
-  async input => {
+  async (input) => {
+    if (!input.records || input.records.length === 0) {
+      return {
+        overallSummary: `No hay datos de transacciones para ${input.month} de ${input.year}. Por favor, añade algunos registros para generar un informe.`,
+        incomeAnalysis: 'No hay ingresos registrados para este mes.',
+        expenseAnalysis: 'No hay gastos registrados para este mes.',
+        savingsPotential: 'No se pueden generar recomendaciones sin datos de gastos.',
+        categoryBreakdown: [],
+      };
+    }
     const {output} = await prompt(input);
     return output!;
   }

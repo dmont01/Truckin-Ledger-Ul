@@ -1,23 +1,16 @@
 
 'use server';
 
-import { generateFinancialSummary } from '@/ai/flows/generate-financial-summary';
-import type { TruckEntry } from '@/types';
+import { generateFinancialSummary, type GenerateFinancialSummaryInput } from '@/ai/flows/generate-financial-summary';
 
 /**
  * Llama al flujo de IA de Genkit para generar un resumen financiero.
- * @param records - Un arreglo de registros de transacciones.
+ * @param input - Un objeto que contiene los registros, el mes y el año.
  * @returns Un objeto con el resumen o un mensaje de error.
  */
-export async function getFinancialSummary(records: Omit<TruckEntry, 'id' | 'timestamp'>[]) {
-  // Asegúrate de que los registros sean objetos planos para el flujo de IA
-  const plainRecords = records.map(r => ({
-    ...r,
-    timestamp: (r as any).timestamp, // El timestamp ya es un número del cliente
-  }));
-
+export async function getFinancialSummary(input: GenerateFinancialSummaryInput) {
   try {
-    const result = await generateFinancialSummary({ records: plainRecords });
+    const result = await generateFinancialSummary(input);
     return { report: result, error: null };
   } catch (error) {
     console.error('Error al generar el resumen financiero:', error);

@@ -20,8 +20,10 @@ import { ScrollArea } from '../ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { BrainCircuit, TrendingUp, TrendingDown, Sparkles } from 'lucide-react';
 import { Spinner } from '../ui/spinner';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { getMonth, getYear, format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface FinancialSummaryProps {
   entries: TruckEntry[];
@@ -44,11 +46,17 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
   const { toast } = useToast();
 
   const handleGenerateSummary = async () => {
-    if (entries.length === 0) {
+    const now = new Date();
+    const currentMonthEntries = entries.filter(entry => {
+        const entryDate = entry.timestamp.toDate();
+        return getYear(entryDate) === getYear(now) && getMonth(entryDate) === getMonth(now);
+    });
+
+    if (currentMonthEntries.length === 0) {
         toast({
             variant: 'destructive',
             title: 'Sin Datos',
-            description: 'No hay registros de transacciones para analizar.',
+            description: 'No hay registros en el mes actual para analizar.',
         });
         return;
     }
@@ -56,7 +64,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
     setIsLoading(true);
     setReport(null);
 
-    const plainEntries = entries.map(entry => ({
+    const plainEntries = currentMonthEntries.map(entry => ({
       description: entry.description,
       amount: entry.amount,
       type: entry.type,
@@ -64,8 +72,16 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
       userId: entry.userId,
       timestamp: entry.timestamp.toMillis(),
     }));
+
+    const month = format(now, 'LLLL', { locale: es });
+    const year = getYear(now);
     
-    const { report: result, error } = await getFinancialSummary(plainEntries);
+    const { report: result, error } = await getFinancialSummary({
+      records: plainEntries,
+      month: month.charAt(0).toUpperCase() + month.slice(1),
+      year,
+    });
+
 
     if (error) {
       toast({
@@ -103,7 +119,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
         <div className="py-4">
           <Button onClick={handleGenerateSummary} disabled={isLoading || disabled || entries.length === 0} className="w-full">
             {isLoading ? <Spinner size="sm"/> : <BrainCircuit className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Analizando...' : 'Generar Nuevo Informe'}
+            {isLoading ? 'Analizando...' : 'Generar Informe Mensual'}
           </Button>
 
           <div className="mt-4">
@@ -184,7 +200,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
               <div className="flex h-[60vh] flex-col items-center justify-center text-center text-muted-foreground">
                   <BrainCircuit className="h-12 w-12 mb-4"/>
                   <p>Tu informe detallado aparecerá aquí.</p>
-                  <p className="text-xs mt-2">Haz clic en "Generar Informe" para comenzar.</p>
+                  <p className="text-xs mt-2">Haz clic en "Generar Informe Mensual" para comenzar.</p>
               </div>
             )}
           </div>
