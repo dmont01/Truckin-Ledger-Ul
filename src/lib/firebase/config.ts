@@ -30,7 +30,10 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 
-const isFirebaseConfigured = !!firebaseConfig.apiKey && !!firebaseConfig.projectId;
+const isFirebaseConfigured =
+  !!firebaseConfig.apiKey &&
+  !!firebaseConfig.projectId &&
+  firebaseConfig.apiKey !== 'your-api-key';
 
 if (isFirebaseConfigured) {
   try {
