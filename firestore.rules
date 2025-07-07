@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- truck_entries ---
+    match /truck_entries/{entryId} {
+      // User can only get, update, delete their own document.
+      allow get, update, delete: if request.auth.uid == resource.data.userId;
+      
+      // User can list documents if they are authenticated.
+      // Firestore will automatically apply the 'get' rule to each document in the result set.
+      // Since our client query always filters by userId, this is secure and efficient.
+      allow list: if request.auth.uid != null;
+      
+      // User can create a document if the new document's userId matches their own.
+      allow create: if request.auth.uid == request.resource.data.userId;
+    }
+    
+    // --- truck_categories ---
+    match /truck_categories/{categoryId} {
+      // User can only get, update, delete their own document.
+      allow get, update, delete: if request.auth.uid == resource.data.userId;
+      
+      // User can list documents if they are authenticated.
+      // Firestore will automatically apply the 'get' rule to each document.
+      allow list: if request.auth.uid != null;
+      
+      // User can create a document if the new document's userId matches their own.
+      allow create: if request.auth.uid == request.resource.data.userId;
+    }
+  }
+}

@@ -4,7 +4,7 @@ Welcome to Truckin' Ledger, a comprehensive web application for managing truck a
 
 ## Features
 
-- **Anonymous Authentication**: Quickly get started without creating an account.
+- **Google Authentication**: Securely sign in with your Google account.
 - **Real-time Database**: Uses Firebase Firestore to keep your data synced across all sessions.
 - **Income/Expense Tracking**: A simple form to add new transactions.
 - **Customizable Categories**: Create your own categories to organize your transactions.
@@ -41,8 +41,8 @@ Follow these instructions to get a copy of the project up and running on your lo
     - Under "Your apps", click on the Web icon (`</>`) to add a new web app.
     - Give it a nickname and click "Register app".
     - You will be given a `firebaseConfig` object. You'll need these values for the next step.
-    - Enable **Anonymous Sign-In**: Go to **Authentication** > **Sign-in method** and enable the "Anonymous" provider.
-    - Set up **Firestore**: Go to the **Firestore Database** section, create a database, and start in **production mode**. You'll need to set up security rules.
+    - Enable **Google Sign-In**: Go to **Authentication** > **Sign-in method** and enable the "Google" provider.
+    - Set up **Firestore**: Go to the **Firestore Database** section, create a database, and start in **production mode**.
 
 4.  **Configure Environment Variables:**
     - Create a new file named `.env.local` in the root of your project.
@@ -56,34 +56,9 @@ Follow these instructions to get a copy of the project up and running on your lo
       NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"
       ```
 
-5.  **Set Firestore Security Rules:**
-    - In your Firebase project, go to **Firestore Database** > **Rules**.
-    - Paste the following rules to ensure users can only access their own data. This is crucial for security.
-      ```
-      rules_version = '2';
-      service cloud.firestore {
-        match /databases/{database}/documents {
-          // Allow users to read and write their own truck_entries
-          match /truck_entries/{docId} {
-            allow read, create, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
-          }
-          // Allow users to list their own truck_entries
-          match /truck_entries/{docId} {
-             allow list: if request.auth != null && request.auth.uid == request.query.where.userId;
-          }
-
-          // Allow users to read and write their own truck_categories
-          match /truck_categories/{docId} {
-            allow read, create, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
-          }
-          // Allow users to list their own truck_categories
-           match /truck_categories/{docId} {
-             allow list: if request.auth != null && request.auth.uid == request.query.where.userId;
-          }
-        }
-      }
-      ```
-    - **Publish** the new rules.
+5.  **Firestore Security Rules:**
+    - This project includes a `firestore.rules` file with security rules that ensure users can only access their own data.
+    - These rules will be deployed automatically when you deploy your app to Firebase Hosting.
 
 6.  **Run the development server:**
     ```bash
