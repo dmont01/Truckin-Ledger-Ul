@@ -24,9 +24,8 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
+import { useData } from '@/hooks/use-auth';
 import type { TruckCategory, TruckEntry } from '@/types';
-import { addEntry, updateEntry } from '@/lib/firebase/firestore';
 import { useEffect } from 'react';
 
 interface EntryFormProps {
@@ -45,7 +44,7 @@ const formSchema = z.object({
 
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { addEntry, updateEntry } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -75,21 +74,17 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
     }
   }, [entry, form, isOpen]);
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Debes iniciar sesión.' });
-      return;
-    }
-
-    const data = { ...values, userId: user.uid };
-    const error = entry ? await updateEntry(entry.id!, data) : await addEntry(data);
-
-    if (error) {
-      toast({ variant: 'destructive', title: 'Error', description: `Error al ${entry ? 'actualizar' : 'añadir'} el registro.` });
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    const data = { ...values, userId: 'local-user' };
+    
+    if (entry) {
+      updateEntry(entry.id!, data);
     } else {
-      toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });
-      onClose();
+      addEntry(data);
     }
+
+    toast({ title: 'Éxito', description: `Registro ${entry ? 'actualizado' : 'añadido'} con éxito.` });
+    onClose();
   }
 
   return (

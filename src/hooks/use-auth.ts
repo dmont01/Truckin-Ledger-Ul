@@ -1,14 +1,12 @@
 'use client';
 
 import { useContext } from 'react';
-import { AuthContext } from '@/context/auth-context';
+import { DataContext } from '@/context/auth-context';
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
+export const useData = () => {
+  const context = useContext(DataContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('useData must be used within a DataProvider');
   }
-  // guestData is removed, so we don't need to return it.
-  // The components will now only receive user, loading, and firebaseConfigured.
   return context;
 };

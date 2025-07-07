@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Tag, BrainCircuit, Loader2 } from 'lucide-react';
 import type { TruckCategory, TruckEntry } from '@/types';
-import { COLLECTIONS } from '@/lib/constants';
-import { useCollection } from '@/hooks/use-firestore';
+import { useData } from '@/hooks/use-auth';
 import { SummaryCards } from './summary-cards';
 import { RecordsList } from './records-list';
 import { EntryForm } from './entry-form';
@@ -14,8 +13,7 @@ import { FinancialSummary } from './financial-summary';
 import { Skeleton } from '../ui/skeleton';
 
 export default function DashboardPage() {
-  const { data: entries, loading: entriesLoading } = useCollection<TruckEntry>(COLLECTIONS.ENTRIES);
-  const { data: categories, loading: categoriesLoading } = useCollection<TruckCategory>(COLLECTIONS.CATEGORIES);
+  const { entries, categories, loading: dataLoading } = useData();
   const [selectedEntry, setSelectedEntry] = useState<TruckEntry | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -34,7 +32,7 @@ export default function DashboardPage() {
     setSelectedEntry(null);
   }
 
-  const isLoading = entriesLoading || categoriesLoading;
+  const isLoading = dataLoading;
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

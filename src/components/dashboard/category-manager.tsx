@@ -14,8 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
-import { addCategory, deleteCategory } from '@/lib/firebase/firestore';
+import { useData } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2, PlusCircle, Tag, FolderKanban } from 'lucide-react';
 import type { TruckCategory } from '@/types';
@@ -31,12 +30,12 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const { user } = useAuth();
+  const { addCategory, deleteCategory } = useData();
   const { toast } = useToast();
 
-  const handleAddCategory = async (e: React.FormEvent) => {
+  const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCategoryName.trim() || !user) return;
+    if (!newCategoryName.trim()) return;
 
     if (categories.some(c => c.name.toLowerCase() === newCategoryName.trim().toLowerCase())) {
         toast({
@@ -49,38 +48,23 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
 
     setIsSubmitting(true);
     
-    const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
-    if (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Error al añadir la categoría.',
-      });
-    } else {
-      toast({
-        title: 'Éxito',
-        description: 'Categoría añadida con éxito.',
-      });
-      setNewCategoryName('');
-    }
+    addCategory({ name: newCategoryName.trim(), userId: 'local-user' });
+    
+    toast({
+      title: 'Éxito',
+      description: 'Categoría añadida con éxito.',
+    });
+    setNewCategoryName('');
     
     setIsSubmitting(false);
   };
   
-  const handleDeleteCategory = async (categoryId: string) => {
-    const error = await deleteCategory(categoryId);
-    if(error) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Error al eliminar la categoría.",
-        });
-    } else {
-        toast({
-            title: "Éxito",
-            description: "Categoría eliminada.",
-        });
-    }
+  const handleDeleteCategory = (categoryId: string) => {
+    deleteCategory(categoryId);
+    toast({
+        title: "Éxito",
+        description: "Categoría eliminada.",
+    });
   };
 
 

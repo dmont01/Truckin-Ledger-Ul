@@ -32,11 +32,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { deleteEntry } from '@/lib/firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '../ui/scroll-area';
 import { Skeleton } from '../ui/skeleton';
+import { useData } from '@/hooks/use-auth';
 
 interface RecordsListProps {
   entries: TruckEntry[];
@@ -49,23 +49,16 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<TruckEntry | null>(null);
   const { toast } = useToast();
+  const { deleteEntry } = useData();
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!entryToDelete) return;
     
-    const error = await deleteEntry(entryToDelete.id!);
-    if (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Error al eliminar el registro.',
-      });
-    } else {
-      toast({
-        title: 'Éxito',
-        description: 'Registro eliminado.',
-      });
-    }
+    deleteEntry(entryToDelete.id!);
+    toast({
+      title: 'Éxito',
+      description: 'Registro eliminado.',
+    });
 
     setEntryToDelete(null);
     setIsDeleteDialogOpen(false);
@@ -119,7 +112,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
             <TableRow key={entry.id}>
               <TableCell className="font-medium">{entry.description}</TableCell>
               <TableCell>{entry.category}</TableCell>
-              <TableCell>{entry.timestamp ? format(entry.timestamp.toDate(), 'PPP', { locale: es }) : <span className="text-muted-foreground">Procesando...</span>}</TableCell>
+              <TableCell>{entry.timestamp ? format(entry.timestamp, 'PPP', { locale: es }) : <span className="text-muted-foreground">Procesando...</span>}</TableCell>
               <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-destructive'}`}>
                 {entry.type === 'ingreso' ? '+' : '-'}{new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(entry.amount)}
               </TableCell>
@@ -176,7 +169,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>¿Estás absolutamente seguro?</AlertDialogTitle>
+              <AlertDialogTitle>¿Estás absolutely seguro?</AlertDialogTitle>
               <AlertDialogDescription>
                 Esta acción no se puede deshacer. Esto eliminará permanentemente este registro.
               </AlertDialogDescription>

@@ -48,7 +48,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
   const handleGenerateSummary = async () => {
     const now = new Date();
     const currentMonthEntries = entries.filter(entry => {
-        const entryDate = entry.timestamp.toDate();
+        const entryDate = entry.timestamp;
         return getYear(entryDate) === getYear(now) && getMonth(entryDate) === getMonth(now);
     });
 
@@ -70,7 +70,7 @@ export function FinancialSummary({ entries, children, disabled = false }: Financ
       type: entry.type,
       category: entry.category,
       userId: entry.userId,
-      timestamp: entry.timestamp.toMillis(),
+      timestamp: entry.timestamp.getTime(),
     }));
 
     const month = format(now, 'LLLL', { locale: es });
