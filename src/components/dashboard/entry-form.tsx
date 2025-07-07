@@ -45,7 +45,7 @@ const formSchema = z.object({
 
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, guestData } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -81,12 +81,15 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       return;
     }
 
-    if (user.isAnonymous) {
-      toast({
-        variant: 'destructive',
-        title: 'Guest Mode',
-        description: 'Saving is disabled in guest mode.',
-      });
+    if (user.isAnonymous && guestData) {
+      const data = { ...values };
+      if (entry) {
+        guestData.updateEntry(entry.id!, data);
+      } else {
+        guestData.addEntry(data);
+      }
+      toast({ title: 'Success', description: `Entry ${entry ? 'updated' : 'added'} successfully.` });
+      onClose();
       return;
     }
 

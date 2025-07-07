@@ -36,6 +36,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '../ui/scroll-area';
 import { Skeleton } from '../ui/skeleton';
+import { useAuth } from '@/hooks/use-auth';
 
 interface RecordsListProps {
   entries: TruckEntry[];
@@ -48,22 +49,33 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [entryToDelete, setEntryToDelete] = useState<TruckEntry | null>(null);
   const { toast } = useToast();
+  const { user, guestData } = useAuth();
 
   const handleDelete = async () => {
     if (!entryToDelete) return;
-    const error = await deleteEntry(entryToDelete.id!);
-    if (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to delete entry.',
-      });
+    
+    if (user?.isAnonymous && guestData) {
+        guestData.deleteEntry(entryToDelete.id!);
+        toast({
+            title: 'Success',
+            description: 'Entry deleted.',
+          });
     } else {
-      toast({
-        title: 'Success',
-        description: 'Entry deleted.',
-      });
+        const error = await deleteEntry(entryToDelete.id!);
+        if (error) {
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to delete entry.',
+          });
+        } else {
+          toast({
+            title: 'Success',
+            description: 'Entry deleted.',
+          });
+        }
     }
+
     setEntryToDelete(null);
     setIsDeleteDialogOpen(false);
   };
@@ -118,7 +130,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
               <TableCell>{entry.category}</TableCell>
               <TableCell>{entry.timestamp ? format(entry.timestamp.toDate(), 'PPP') : <span className="text-muted-foreground">Processing...</span>}</TableCell>
               <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-red-600'}`}>
-                {entry.type === 'ingreso' ? '+' : '-'}${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(entry.amount)}
+                {entry.type === 'ingreso' ? '+' : '-'}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(entry.amount)}
               </TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>

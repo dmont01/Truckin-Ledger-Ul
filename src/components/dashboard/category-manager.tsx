@@ -31,21 +31,12 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, guestData } = useAuth();
   const { toast } = useToast();
 
   const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCategoryName.trim() || !user) return;
-
-    if (user.isAnonymous) {
-      toast({
-        variant: 'destructive',
-        title: 'Guest Mode',
-        description: 'Cannot add categories in guest mode.',
-      });
-      return;
-    }
 
     // Check for duplicate category name (case-insensitive)
     if (categories.some(c => c.name.toLowerCase() === newCategoryName.trim().toLowerCase())) {
@@ -57,47 +48,53 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
         return;
     }
 
-
     setIsSubmitting(true);
-    const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
-    if (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to add category.',
-      });
+    
+    if (user.isAnonymous && guestData) {
+        guestData.addCategory({ name: newCategoryName.trim() });
+        toast({ title: 'Success', description: 'Category added successfully.' });
+        setNewCategoryName('');
     } else {
-      toast({
-        title: 'Success',
-        description: 'Category added successfully.',
-      });
-      setNewCategoryName('');
+        const error = await addCategory({ name: newCategoryName.trim(), userId: user.uid });
+        if (error) {
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to add category.',
+          });
+        } else {
+          toast({
+            title: 'Success',
+            description: 'Category added successfully.',
+          });
+          setNewCategoryName('');
+        }
     }
+    
     setIsSubmitting(false);
   };
   
   const handleDeleteCategory = async (categoryId: string) => {
-    if (user?.isAnonymous) {
-      toast({
-        variant: 'destructive',
-        title: 'Guest Mode',
-        description: 'Cannot delete categories in guest mode.',
-      });
-      return;
-    }
-
-    const error = await deleteCategory(categoryId);
-    if(error) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Failed to delete category.",
-        });
-    } else {
+    if (user?.isAnonymous && guestData) {
+        guestData.deleteCategory(categoryId);
         toast({
             title: "Success",
             description: "Category deleted.",
         });
+    } else {
+        const error = await deleteCategory(categoryId);
+        if(error) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to delete category.",
+            });
+        } else {
+            toast({
+                title: "Success",
+                description: "Category deleted.",
+            });
+        }
     }
   };
 
