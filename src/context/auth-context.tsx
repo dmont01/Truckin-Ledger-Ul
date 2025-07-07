@@ -1,9 +1,8 @@
 'use client';
 
-import { createContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '@/lib/firebase/config';
+import { isFirebaseConfigured } from '@/lib/firebase/config';
 
 interface AuthContextType {
   user: User | null;
@@ -17,25 +16,16 @@ export const AuthContext = createContext<AuthContextType>({
   firebaseConfigured: false,
 });
 
+// Create a mock user object that has the properties our app uses.
+// We cast it to `User` to satisfy TypeScript.
+const mockUser = {
+  uid: 'guest-user',
+} as User;
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (auth) {
-      const unsubscribe = onAuthStateChanged(auth, (user) => {
-        setUser(user);
-        setLoading(false);
-      });
-
-      return () => unsubscribe();
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
+  // Bypassing real authentication and providing a mock user to view the app.
   return (
-    <AuthContext.Provider value={{ user, loading, firebaseConfigured: isFirebaseConfigured }}>
+    <AuthContext.Provider value={{ user: mockUser, loading: false, firebaseConfigured: isFirebaseConfigured }}>
       {children}
     </AuthContext.Provider>
   );
