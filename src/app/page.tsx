@@ -11,7 +11,9 @@ import { AlertTriangle } from 'lucide-react';
 export default function Home() {
   const { user, loading, firebaseConfigured } = useAuth();
 
-  if (!firebaseConfigured) {
+  // In guest mode, user is mocked, so we bypass this check.
+  // When guest mode is removed, this will show if .env.local is not set up.
+  if (!firebaseConfigured && !user?.isAnonymous) {
     return (
       <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md border-destructive">
@@ -44,6 +46,8 @@ export default function Home() {
     );
   }
 
+  // Guest mode will provide a mock user, so this will be true.
+  // To restore auth, remove guest mode from auth-context.tsx
   if (!user) {
     return <AuthForm />;
   }

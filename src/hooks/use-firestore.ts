@@ -12,7 +12,8 @@ export function useCollection<T extends DocumentData>(collectionName: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user || !db) {
+    // In guest mode (isAnonymous), don't fetch from Firestore.
+    if (!user || !db || user.isAnonymous) {
       setData([]);
       setLoading(false);
       return;

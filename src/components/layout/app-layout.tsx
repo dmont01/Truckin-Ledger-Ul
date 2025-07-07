@@ -24,6 +24,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   const handleSignOut = async () => {
+    if (user?.isAnonymous) {
+      // In guest mode, simply reload to restart the session.
+      window.location.reload();
+      return;
+    }
     const error = await signOutHandler();
     if (error) {
       toast({

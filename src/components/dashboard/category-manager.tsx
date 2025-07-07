@@ -38,6 +38,15 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
     e.preventDefault();
     if (!newCategoryName.trim() || !user) return;
 
+    if (user.isAnonymous) {
+      toast({
+        variant: 'destructive',
+        title: 'Guest Mode',
+        description: 'Cannot add categories in guest mode.',
+      });
+      return;
+    }
+
     // Check for duplicate category name (case-insensitive)
     if (categories.some(c => c.name.toLowerCase() === newCategoryName.trim().toLowerCase())) {
         toast({
@@ -68,6 +77,15 @@ export function CategoryManager({ categories, children }: CategoryManagerProps) 
   };
   
   const handleDeleteCategory = async (categoryId: string) => {
+    if (user?.isAnonymous) {
+      toast({
+        variant: 'destructive',
+        title: 'Guest Mode',
+        description: 'Cannot delete categories in guest mode.',
+      });
+      return;
+    }
+
     const error = await deleteCategory(categoryId);
     if(error) {
         toast({

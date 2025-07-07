@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useEffect, useState, ReactNode } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, isFirebaseConfigured } from '@/lib/firebase/config';
+import { type User } from 'firebase/auth';
+import { isFirebaseConfigured } from '@/lib/firebase/config';
 
 interface AuthContextType {
   user: User | null;
@@ -17,25 +17,37 @@ export const AuthContext = createContext<AuthContextType>({
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Mock user for guest access. We cast a simple object to User to avoid
+  // implementing all properties, as only a few are used in the app.
+  // To restore real authentication, remove this and uncomment the useEffect below.
+  const guestUser = {
+    uid: 'guest-user-id',
+    displayName: 'Guest User',
+    email: 'guest@example.com',
+    photoURL: `https://avatar.vercel.sh/guest-user.png`,
+    isAnonymous: true,
+  } as User;
 
-  useEffect(() => {
-    // If firebase is not configured, we don't need to do anything.
-    // The main page will show an error message.
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+  const [user, setUser] = useState<User | null>(guestUser);
+  const [loading, setLoading] = useState(false);
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
+  // --- To restore Firebase authentication, comment out the 3 lines above ---
+  // --- and uncomment the entire `useEffect` block below.              ---
+  // const [user, setUser] = useState<User | null>(null);
+  // const [loading, setLoading] = useState(true);
 
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, []);
+  // useEffect(() => {
+  //   if (!auth) {
+  //     setLoading(false);
+  //     return;
+  //   }
+  //   const unsubscribe = onAuthStateChanged(auth, (user) => {
+  //     setUser(user);
+  //     setLoading(false);
+  //   });
+  //   return () => unsubscribe();
+  // }, []);
+
 
   return (
     <AuthContext.Provider value={{ user, loading, firebaseConfigured: isFirebaseConfigured }}>

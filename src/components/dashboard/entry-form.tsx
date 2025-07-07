@@ -81,6 +81,15 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       return;
     }
 
+    if (user.isAnonymous) {
+      toast({
+        variant: 'destructive',
+        title: 'Guest Mode',
+        description: 'Saving is disabled in guest mode.',
+      });
+      return;
+    }
+
     const data = { ...values, userId: user.uid };
     const error = entry ? await updateEntry(entry.id!, data) : await addEntry(data);
 
