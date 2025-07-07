@@ -45,8 +45,8 @@ Follow these instructions to get a copy of the project up and running on your lo
     - Set up **Firestore**: Go to the **Firestore Database** section, create a database, and start in **production mode**.
 
 4.  **Configure Environment Variables:**
-    - Create a new file named `.env.local` in the root of your project.
-    - Copy the contents of your `firebaseConfig` object into this file:
+    - A file named `.env.local` has been created for you in the root of your project.
+    - Open the `.env.local` file and replace the placeholder values with your actual Firebase project credentials from the `firebaseConfig` object:
       ```env
       NEXT_PUBLIC_FIREBASE_API_KEY="your-api-key"
       NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your-auth-domain"
