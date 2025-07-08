@@ -67,3 +67,9 @@ Sigue estas instrucciones para obtener una copia del proyecto y ponerla en march
     ```
 
 Abre [http://localhost:9002](http://localhost:9002) con tu navegador para ver el resultado.
+
+### Solución de Problemas Comunes
+
+- **`auth/api-key-not-valid`**: Este error significa que la `NEXT_PUBLIC_FIREBASE_API_KEY` en tu archivo `.env.local` es incorrecta. Asegúrate de haberla copiado y pegado exactamente como aparece en la configuración de tu proyecto de Firebase.
+- **`auth/unauthorized-domain`**: Este error ocurre porque el dominio desde el que ejecutas la app no está en la lista de dominios autorizados de Firebase. Ve a `Authentication > Settings > Authorized domains` en tu consola de Firebase y añade el dominio de tu entorno de desarrollo.
+- **`auth/user-not-found` o `auth/wrong-password`**: El correo o la contraseña son incorrectos. Asegúrate de haberte registrado primero y de que las credenciales son correctas.

@@ -19,6 +19,8 @@ function getAuthErrorMessage(error: unknown) {
             return 'La contraseña debe tener al menos 6 caracteres.';
         case 'auth/invalid-email':
             return 'El formato del correo electrónico no es válido.';
+        case 'auth/api-key-not-valid':
+            return 'La clave de API de Firebase no es válida. Por favor, revisa tus credenciales en el archivo .env.local.';
         default:
             return 'Ocurrió un error. Por favor, inténtalo de nuevo.';
     }
