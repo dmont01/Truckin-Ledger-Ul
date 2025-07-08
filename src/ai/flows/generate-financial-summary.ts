@@ -51,6 +51,14 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-2.0-flash',
   input: {schema: GenerateFinancialSummaryInputSchema},
   output: {schema: GenerateFinancialSummaryOutputSchema},
+  config: {
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    ],
+  },
   prompt: `Eres un experto analista financiero especializado en la industria del transporte por carretera en Colombia. Tu tarea es analizar los siguientes registros de transacciones para **{{month}} de {{year}}** y generar un informe financiero detallado y estructurado.
 
 **Instrucciones:**

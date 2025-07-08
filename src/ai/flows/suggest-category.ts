@@ -30,6 +30,14 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-2.0-flash',
   input: {schema: SuggestCategoryInputSchema},
   output: {schema: SuggestCategoryOutputSchema},
+  config: {
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    ],
+  },
   prompt: `Eres un asistente de contabilidad experto. Tu única tarea es clasificar una transacción en una de las categorías proporcionadas.
 
 **Instrucción Crítica:** Debes seleccionar la categoría más relevante de la siguiente lista para la descripción dada. Tu respuesta DEBE SER *EXACTAMENTE* una de las cadenas de la lista. No inventes nuevas categorías. No modifiques las existentes.
