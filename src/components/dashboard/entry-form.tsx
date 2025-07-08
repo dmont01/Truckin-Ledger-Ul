@@ -26,7 +26,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useData } from '@/hooks/use-auth';
 import type { TruckCategory, TruckEntry } from '@/types';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getCategorySuggestion } from '@/app/actions';
+import { Loader2, Sparkles } from 'lucide-react';
 
 interface EntryFormProps {
   isOpen: boolean;
@@ -45,6 +47,8 @@ const formSchema = z.object({
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
   const { addEntry, updateEntry } = useData();
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -55,6 +59,9 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       category: '',
     },
   });
+
+  const descriptionValue = form.watch('description');
+  const typeValue = form.watch('type');
 
   useEffect(() => {
     if (entry) {
@@ -74,6 +81,37 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
     }
   }, [entry, form, isOpen]);
 
+  useEffect(() => {
+    // Solo sugerir para gastos y si hay descripción
+    if (typeValue !== 'gasto' || descriptionValue.length < 5 || categories.length === 0) {
+      return;
+    }
+
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+
+    debounceTimeout.current = setTimeout(async () => {
+      setIsSuggesting(true);
+      const categoryNames = categories.map((c) => c.name);
+      const { suggestion } = await getCategorySuggestion({
+        description: descriptionValue,
+        categories: categoryNames,
+      });
+
+      if (suggestion?.category && categoryNames.includes(suggestion.category)) {
+        form.setValue('category', suggestion.category, { shouldValidate: true });
+      }
+      setIsSuggesting(false);
+    }, 1000); // Espera 1 segundo después de dejar de escribir
+
+    return () => {
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+    };
+  }, [descriptionValue, typeValue, categories, form]);
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (entry) {
       updateEntry(entry.id!, values);
@@ -90,6 +128,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{entry ? 'Editar Registro' : 'Añadir Nuevo Registro'}</DialogTitle>
+
           <DialogDescription>
             {entry ? 'Actualiza los detalles de tu transacción.' : 'Completa los detalles de tu nueva transacción.'}
           </DialogDescription>
@@ -157,8 +196,23 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Categoría</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormLabel className="flex items-center justify-between">
+                    <span>Categoría</span>
+                    {typeValue === 'gasto' && (
+                      isSuggesting ? (
+                        <span className="flex items-center text-xs text-muted-foreground font-normal">
+                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                          Sugiriendo...
+                        </span>
+                      ) : (
+                        <span className="flex items-center text-xs text-primary font-normal">
+                          <Sparkles className="mr-1 h-3 w-3" />
+                          Sugerencia IA
+                        </span>
+                      )
+                    )}
+                  </FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger disabled={categories.length === 0}>
                         <SelectValue placeholder={categories.length > 0 ? "Selecciona una categoría" : "Por favor, añade una categoría primero"} />
