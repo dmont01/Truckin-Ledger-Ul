@@ -26,9 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useData } from '@/hooks/use-auth';
 import type { TruckCategory, TruckEntry } from '@/types';
-import { useEffect, useRef, useState } from 'react';
-import { getCategorySuggestion } from '@/app/actions';
-import { Loader2, Sparkles } from 'lucide-react';
+import { useEffect } from 'react';
 
 interface EntryFormProps {
   isOpen: boolean;
@@ -47,8 +45,6 @@ const formSchema = z.object({
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
   const { addEntry, updateEntry } = useData();
-  const [isSuggesting, setIsSuggesting] = useState(false);
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,8 +55,6 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       category: '',
     },
   });
-
-  const descriptionValue = form.watch('description');
 
   useEffect(() => {
     if (entry) {
@@ -79,42 +73,6 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       });
     }
   }, [entry, form, isOpen]);
-
-  useEffect(() => {
-    if (descriptionValue.length < 5 || categories.length === 0) {
-      return;
-    }
-
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current);
-    }
-
-    debounceTimeout.current = setTimeout(async () => {
-      setIsSuggesting(true);
-      const categoryNames = categories.map((c) => c.name);
-      const { suggestion } = await getCategorySuggestion({
-        description: descriptionValue,
-        categories: categoryNames,
-      });
-
-      if (suggestion?.category) {
-        const suggestedCategory = suggestion.category.trim();
-        // Encuentra una categoría coincidente, ignorando mayúsculas/minúsculas.
-        const matchedCategory = categoryNames.find(c => c.toLowerCase() === suggestedCategory.toLowerCase());
-        
-        if (matchedCategory) {
-          form.setValue('category', matchedCategory, { shouldValidate: true });
-        }
-      }
-      setIsSuggesting(false);
-    }, 1000); // Espera 1 segundo después de dejar de escribir
-
-    return () => {
-      if (debounceTimeout.current) {
-        clearTimeout(debounceTimeout.current);
-      }
-    };
-  }, [descriptionValue, categories, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (entry) {
@@ -200,20 +158,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center justify-between">
-                    <span>Categoría</span>
-                    {isSuggesting ? (
-                      <span className="flex items-center text-xs text-muted-foreground font-normal">
-                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                        Sugiriendo...
-                      </span>
-                    ) : (
-                      <span className="flex items-center text-xs text-primary font-normal">
-                        <Sparkles className="mr-1 h-3 w-3" />
-                        Sugerencia IA
-                      </span>
-                    )}
-                  </FormLabel>
+                  <FormLabel>Categoría</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger disabled={categories.length === 0}>
