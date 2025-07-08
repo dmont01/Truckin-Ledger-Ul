@@ -8,7 +8,7 @@
  * - GenerateFinancialSummaryOutput - El tipo de retorno para la función generateFinancialSummary.
  */
 
-import {ai} from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import {z} from 'genkit';
 
 const TransactionRecordSchema = z.object({

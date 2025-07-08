@@ -20,10 +20,15 @@ export async function getFinancialSummary(input: GenerateFinancialSummaryInput) 
     return { report: result, error: null };
   } catch (error) {
     console.error('Error al generar el resumen financiero:', error);
+    let errorMessage = 'Error al generar el resumen. Por favor, inténtalo de nuevo más tarde.';
+    if (error instanceof Error && error.message.includes('API key not valid')) {
+        errorMessage = 'La clave de API de Google AI no es válida o falta. Revisa tu archivo .env.';
+    } else if (error instanceof Error) {
+        errorMessage = error.message;
+    }
     return {
       report: null,
-      error:
-        'Error al generar el resumen financiero. Por favor, inténtalo de nuevo más tarde.',
+      error: errorMessage,
     };
   }
 }
@@ -39,10 +44,15 @@ export async function getCategorySuggestion(input: SuggestCategoryInput) {
     return { category: result.category, error: null };
   } catch (error) {
     console.error('Error al sugerir la categoría:', error);
+    let errorMessage = 'Error al sugerir la categoría. Por favor, inténtalo de nuevo más tarde.';
+    if (error instanceof Error && error.message.includes('API key not valid')) {
+        errorMessage = 'La clave de API de Google AI no es válida o falta. Revisa tu archivo .env.';
+    } else if (error instanceof Error) {
+        errorMessage = error.message;
+    }
     return {
       category: null,
-      error:
-        'Error al sugerir la categoría. Por favor, inténtalo de nuevo más tarde.',
+      error: errorMessage,
     };
   }
 }
