@@ -17,7 +17,7 @@ const SuggestCategoryInputSchema = z.object({
 export type SuggestCategoryInput = z.infer<typeof SuggestCategoryInputSchema>;
 
 const SuggestCategoryOutputSchema = z.object({
-    category: z.string().describe('El nombre de la categoría sugerida de la lista proporcionada. Si ninguna categoría coincide, devuelve una cadena vacía.'),
+    category: z.string().describe('La categoría seleccionada. DEBE ser una de las cadenas exactas de la lista de categorías proporcionada.'),
 });
 export type SuggestCategoryOutput = z.infer<typeof SuggestCategoryOutputSchema>;
 
@@ -29,18 +29,19 @@ const prompt = ai.definePrompt({
   name: 'suggestCategoryPrompt',
   input: {schema: SuggestCategoryInputSchema},
   output: {schema: SuggestCategoryOutputSchema},
-  prompt: `Eres un asistente de contabilidad inteligente para camioneros. Tu tarea es categorizar una transacción basada en su descripción.
+  prompt: `Eres un asistente de contabilidad experto. Tu única tarea es clasificar una transacción en una de las categorías proporcionadas.
 
-Dada la siguiente descripción de la transacción y una lista de categorías existentes, elige la categoría más apropiada de la lista.
+**Instrucción Crítica:** Debes seleccionar la categoría más relevante de la siguiente lista para la descripción dada. Tu respuesta DEBE SER *EXACTAMENTE* una de las cadenas de la lista. No inventes nuevas categorías. No modifiques las existentes.
 
-Descripción: "{{description}}"
+**Descripción de la Transacción:**
+"{{description}}"
 
-Categorías Disponibles:
+**Lista de Categorías Disponibles:**
 {{#each categories}}
 - {{this}}
 {{/each}}
 
-Analiza la descripción y selecciona la *mejor* categoría de la lista proporcionada. Tu objetivo es siempre encontrar la coincidencia más cercana. Si ninguna categoría es remotamente relevante, y solo en ese caso, devuelve una cadena vacía en el campo 'category'. Solo devuelve el nombre de una de las categorías proporcionadas.`,
+Analiza la descripción y devuelve únicamente el nombre de la categoría que mejor coincida en el formato JSON solicitado.`,
 });
 
 const suggestCategoryFlow = ai.defineFlow(

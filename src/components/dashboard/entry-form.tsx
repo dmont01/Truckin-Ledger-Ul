@@ -97,8 +97,14 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
         categories: categoryNames,
       });
 
-      if (suggestion?.category && categoryNames.includes(suggestion.category)) {
-        form.setValue('category', suggestion.category, { shouldValidate: true });
+      if (suggestion?.category) {
+        const suggestedCategory = suggestion.category.trim();
+        // Encuentra una categoría coincidente, ignorando mayúsculas/minúsculas.
+        const matchedCategory = categoryNames.find(c => c.toLowerCase() === suggestedCategory.toLowerCase());
+        
+        if (matchedCategory) {
+          form.setValue('category', matchedCategory, { shouldValidate: true });
+        }
       }
       setIsSuggesting(false);
     }, 1000); // Espera 1 segundo después de dejar de escribir
