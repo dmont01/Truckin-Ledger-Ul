@@ -35,24 +35,24 @@ export default function DashboardPage() {
   const isLoading = dataLoading;
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
+    <div className="flex-1 space-y-4 p-4 md:p-8">
+      <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <h1 className="text-3xl font-bold tracking-tight font-headline">Panel de Control</h1>
-        <div className="flex items-center space-x-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <FinancialSummary entries={entries} disabled={isLoading}>
-            <Button variant="outline">
+            <Button variant="outline" className="w-full justify-center sm:w-auto">
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
-              Generar Informe Mensual
+              Generar Informe
             </Button>
           </FinancialSummary>
           <CategoryManager categories={categories}>
-             <Button variant="outline">
+             <Button variant="outline" className="w-full justify-center sm:w-auto">
                <Tag className="mr-2 h-4 w-4" />
                 Gestionar Categorías
             </Button>
           </CategoryManager>
-          <Button onClick={handleAddNew}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Añadir Nuevo Registro
+          <Button onClick={handleAddNew} className="w-full justify-center sm:w-auto">
+            <PlusCircle className="mr-2 h-4 w-4" /> Añadir Registro
           </Button>
         </div>
       </div>

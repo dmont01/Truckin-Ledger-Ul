@@ -98,9 +98,9 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
       <Table>
         <TableHeader className="sticky top-0 bg-background">
           <TableRow>
-            <TableHead>Descripción</TableHead>
-            <TableHead>Categoría</TableHead>
-            <TableHead>Fecha</TableHead>
+            <TableHead>Transacción</TableHead>
+            <TableHead className="hidden md:table-cell">Categoría</TableHead>
+            <TableHead className="hidden md:table-cell">Fecha</TableHead>
             <TableHead className="text-right">Monto</TableHead>
             <TableHead>
               <span className="sr-only">Acciones</span>
@@ -110,9 +110,14 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
         <TableBody>
           {filteredEntries.map((entry) => (
             <TableRow key={entry.id}>
-              <TableCell className="font-medium">{entry.description}</TableCell>
-              <TableCell>{entry.category}</TableCell>
-              <TableCell>{entry.timestamp ? format(entry.timestamp, 'PPP', { locale: es }) : <span className="text-muted-foreground">Procesando...</span>}</TableCell>
+              <TableCell>
+                <div className="font-medium">{entry.description}</div>
+                <div className="text-sm text-muted-foreground md:hidden">
+                    {entry.category} &middot; {entry.timestamp ? format(entry.timestamp, 'P', { locale: es }) : '...'}
+                </div>
+              </TableCell>
+              <TableCell className="hidden md:table-cell">{entry.category}</TableCell>
+              <TableCell className="hidden md:table-cell">{entry.timestamp ? format(entry.timestamp, 'PPP', { locale: es }) : <span className="text-muted-foreground">Procesando...</span>}</TableCell>
               <TableCell className={`text-right font-semibold ${entry.type === 'ingreso' ? 'text-green-600' : 'text-destructive'}`}>
                 {entry.type === 'ingreso' ? '+' : '-'}{new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(entry.amount)}
               </TableCell>
@@ -150,7 +155,7 @@ export function RecordsList({ entries, onEdit, isLoading }: RecordsListProps) {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="all">
-          <TabsList>
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="all">Todos</TabsTrigger>
             <TabsTrigger value="ingreso">Ingresos</TabsTrigger>
             <TabsTrigger value="gasto">Gastos</TabsTrigger>

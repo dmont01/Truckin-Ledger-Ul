@@ -10,6 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarInset,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { LayoutDashboard, LogOut } from 'lucide-react';
 import { TruckinLedgerIcon } from '../icons';
@@ -33,7 +34,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarHeader>
             <div className="flex items-center gap-3">
               <TruckinLedgerIcon />
-              <div className="flex flex-col">
+              <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <span className="text-lg font-semibold font-headline">Control Camionero</span>
               </div>
             </div>
@@ -58,7 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                                     <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'Usuario'} />
                                     <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
                                 </Avatar>
-                                <div className="flex flex-col text-sm text-left overflow-hidden">
+                                <div className="flex flex-col text-sm text-left overflow-hidden group-data-[collapsible=icon]:hidden">
                                     <span className="font-semibold text-sidebar-foreground truncate">{user.displayName ?? 'Usuario'}</span>
                                     <span className="text-xs text-muted-foreground truncate">{user.email ?? 'Sin correo'}</span>
                                 </div>
@@ -77,7 +78,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset className="bg-background">{children}</SidebarInset>
+        <SidebarInset className="bg-background flex flex-col">
+            <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b bg-background px-4 md:hidden">
+                <div className="flex items-center gap-3">
+                    <TruckinLedgerIcon />
+                    <span className="text-lg font-semibold font-headline">Control Camionero</span>
+                </div>
+                <SidebarTrigger />
+            </header>
+            <main className="flex-1 overflow-y-auto">{children}</main>
+        </SidebarInset>
       </div>
     </SidebarProvider>
   );
