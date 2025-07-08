@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const SuggestCategoryInputSchema = z.object({
   description: z.string().describe('La descripción de la transacción.'),
-  categories: z.array(z.string()).describe('Una lista de las categorías de gastos disponibles.'),
+  categories: z.array(z.string()).describe('Una lista de las categorías disponibles.'),
 });
 export type SuggestCategoryInput = z.infer<typeof SuggestCategoryInputSchema>;
 
@@ -29,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'suggestCategoryPrompt',
   input: {schema: SuggestCategoryInputSchema},
   output: {schema: SuggestCategoryOutputSchema},
-  prompt: `Eres un asistente de contabilidad inteligente para camioneros. Tu tarea es categorizar un gasto basado en su descripción.
+  prompt: `Eres un asistente de contabilidad inteligente para camioneros. Tu tarea es categorizar una transacción basada en su descripción.
 
 Dada la siguiente descripción de la transacción y una lista de categorías existentes, elige la categoría más apropiada de la lista.
 
@@ -40,7 +40,7 @@ Categorías Disponibles:
 - {{this}}
 {{/each}}
 
-Analiza la descripción y selecciona la mejor categoría de la lista proporcionada. Si ninguna de las categorías parece una buena coincidencia, devuelve una cadena vacía en el campo 'category'. Solo devuelve el nombre de una de las categorías proporcionadas.`,
+Analiza la descripción y selecciona la *mejor* categoría de la lista proporcionada. Tu objetivo es siempre encontrar la coincidencia más cercana. Si ninguna categoría es remotamente relevante, y solo en ese caso, devuelve una cadena vacía en el campo 'category'. Solo devuelve el nombre de una de las categorías proporcionadas.`,
 });
 
 const suggestCategoryFlow = ai.defineFlow(

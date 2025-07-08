@@ -61,7 +61,6 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
   });
 
   const descriptionValue = form.watch('description');
-  const typeValue = form.watch('type');
 
   useEffect(() => {
     if (entry) {
@@ -82,8 +81,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
   }, [entry, form, isOpen]);
 
   useEffect(() => {
-    // Solo sugerir para gastos y si hay descripción
-    if (typeValue !== 'gasto' || descriptionValue.length < 5 || categories.length === 0) {
+    if (descriptionValue.length < 5 || categories.length === 0) {
       return;
     }
 
@@ -110,7 +108,7 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
         clearTimeout(debounceTimeout.current);
       }
     };
-  }, [descriptionValue, typeValue, categories, form]);
+  }, [descriptionValue, categories, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (entry) {
@@ -198,18 +196,16 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
                 <FormItem>
                   <FormLabel className="flex items-center justify-between">
                     <span>Categoría</span>
-                    {typeValue === 'gasto' && (
-                      isSuggesting ? (
-                        <span className="flex items-center text-xs text-muted-foreground font-normal">
-                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                          Sugiriendo...
-                        </span>
-                      ) : (
-                        <span className="flex items-center text-xs text-primary font-normal">
-                          <Sparkles className="mr-1 h-3 w-3" />
-                          Sugerencia IA
-                        </span>
-                      )
+                    {isSuggesting ? (
+                      <span className="flex items-center text-xs text-muted-foreground font-normal">
+                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                        Sugiriendo...
+                      </span>
+                    ) : (
+                      <span className="flex items-center text-xs text-primary font-normal">
+                        <Sparkles className="mr-1 h-3 w-3" />
+                        Sugerencia IA
+                      </span>
                     )}
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
