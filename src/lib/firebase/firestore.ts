@@ -1,3 +1,4 @@
+
 import {
   collection,
   addDoc,
@@ -81,6 +82,21 @@ export async function addCategory(data: { name: string; userId: string }) {
     return null;
   } catch (error) {
     console.error('Error al añadir la categoría:', error);
+    return error;
+  }
+}
+
+export async function updateCategory(
+  categoryId: string,
+  data: { name: string }
+) {
+  if (!db) return notConfiguredError();
+  try {
+    const categoryRef = doc(db, COLLECTIONS.CATEGORIES, categoryId);
+    await updateDoc(categoryRef, { name: data.name });
+    return null;
+  } catch (error) {
+    console.error('Error al actualizar la categoría:', error);
     return error;
   }
 }

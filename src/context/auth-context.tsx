@@ -1,8 +1,9 @@
+
 'use client';
 
 import { createContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from 'firebase/auth';
-import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '@/lib/firebase/config';
 import * as firestoreApi from '@/lib/firebase/firestore';
 import type { TruckEntry, TruckCategory, WithId } from '@/types';
@@ -20,6 +21,7 @@ interface DataContextType {
   updateEntry: (id: string, entry: Omit<TruckEntry, 'id' | 'timestamp' | 'userId'>) => void;
   deleteEntry: (id: string) => void;
   addCategory: (category: Omit<TruckCategory, 'id' | 'timestamp' | 'userId'>) => void;
+  updateCategory: (id: string, category: { name: string }) => void;
   deleteCategory: (id: string) => void;
   signOut: () => Promise<void>;
 }
@@ -33,6 +35,7 @@ export const DataContext = createContext<DataContextType>({
   updateEntry: () => {},
   deleteEntry: () => {},
   addCategory: () => {},
+  updateCategory: () => {},
   deleteCategory: () => {},
   signOut: async () => {},
 });
@@ -81,14 +84,13 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       const unsubscribeEntries = onSnapshot(entriesQuery, snapshot => {
         const entriesData = snapshot.docs.map(doc => {
           const data = doc.data();
-          const timestamp = data.timestamp as Timestamp;
+          const timestamp = data.timestamp as { toDate: () => Date };
           return {
             id: doc.id,
             ...data,
             timestamp: timestamp?.toDate() ?? new Date(),
           } as WithId<TruckEntry>;
-        });
-        entriesData.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+        }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
         setEntries(entriesData);
         if (!initialEntriesLoaded) {
           initialEntriesLoaded = true;
@@ -101,14 +103,13 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       const unsubscribeCategories = onSnapshot(categoriesQuery, snapshot => {
         const categoriesData = snapshot.docs.map(doc => {
           const data = doc.data();
-          const timestamp = data.timestamp as Timestamp;
+          const timestamp = data.timestamp as { toDate: () => Date };
           return {
             id: doc.id,
             ...data,
             timestamp: timestamp?.toDate() ?? new Date(),
           } as WithId<TruckCategory>;
-        });
-        categoriesData.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+        }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
         setCategories(categoriesData);
         if (!initialCategoriesLoaded) {
           initialCategoriesLoaded = true;
@@ -149,6 +150,10 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user]);
 
+  const updateCategory = useCallback(async (id: string, updatedData: { name: string }) => {
+    await firestoreApi.updateCategory(id, updatedData);
+  }, []);
+
   const deleteCategory = useCallback(async (id: string) => {
     await firestoreApi.deleteCategory(id);
   }, []);
@@ -169,6 +174,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     updateEntry,
     deleteEntry,
     addCategory,
+    updateCategory,
     deleteCategory,
     signOut,
   };
