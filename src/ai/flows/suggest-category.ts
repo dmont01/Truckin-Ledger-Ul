@@ -27,6 +27,7 @@ export async function suggestCategory(input: SuggestCategoryInput): Promise<Sugg
 
 const prompt = ai.definePrompt({
   name: 'suggestCategoryPrompt',
+  model: 'googleai/gemini-2.0-flash',
   input: {schema: SuggestCategoryInputSchema},
   output: {schema: SuggestCategoryOutputSchema},
   prompt: `Eres un asistente de contabilidad experto. Tu única tarea es clasificar una transacción en una de las categorías proporcionadas.

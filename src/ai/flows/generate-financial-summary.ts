@@ -48,6 +48,7 @@ export async function generateFinancialSummary(input: GenerateFinancialSummaryIn
 
 const prompt = ai.definePrompt({
   name: 'generateFinancialSummaryPrompt',
+  model: 'googleai/gemini-2.0-flash',
   input: {schema: GenerateFinancialSummaryInputSchema},
   output: {schema: GenerateFinancialSummaryOutputSchema},
   prompt: `Eres un experto analista financiero especializado en la industria del transporte por carretera en Colombia. Tu tarea es analizar los siguientes registros de transacciones para **{{month}} de {{year}}** y generar un informe financiero detallado y estructurado.
