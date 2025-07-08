@@ -32,9 +32,13 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 
+// Verifica si las variables de entorno están presentes y no son los valores de ejemplo.
 const isFirebaseConfigured =
-  !!firebaseConfig.apiKey &&
-  !!firebaseConfig.projectId;
+  firebaseConfig.apiKey &&
+  firebaseConfig.projectId &&
+  firebaseConfig.apiKey !== 'tu-api-key' &&
+  firebaseConfig.projectId !== 'tu-project-id';
+
 
 if (isFirebaseConfigured) {
   try {
@@ -42,14 +46,17 @@ if (isFirebaseConfigured) {
     auth = getAuth(app);
     db = getFirestore(app);
   } catch (e) {
-    console.error('Error al inicializar Firebase', e);
+    console.error('Error al inicializar Firebase. Revisa tus credenciales en .env.local:', e);
   }
 } else {
   console.warn(
-    'La configuración de Firebase no se proporcionó o está incompleta. ' +
-    'Por favor, añade las credenciales de tu proyecto de Firebase a .env.local. ' +
-    'Asegúrate también de haber habilitado el proveedor de Google en la consola de Firebase. ' +
-    'La aplicación no funcionará correctamente.'
+    '******************************************************************\n' +
+    'ATENCIÓN: La configuración de Firebase está incompleta o es incorrecta.\n' +
+    'Por favor, revisa el archivo .env.local y asegúrate de que TODAS las\n' +
+    'variables de entorno de Firebase tengan los valores correctos de tu proyecto.\n' +
+    'Asegúrate también de haber habilitado el proveedor de Google en la consola de Firebase.\n' +
+    'La aplicación no funcionará correctamente sin esto.\n'+
+    '******************************************************************'
   );
 }
 
