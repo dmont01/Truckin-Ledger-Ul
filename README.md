@@ -1,4 +1,3 @@
-
 # Control Camionero
 
 Bienvenido a Control Camionero, una aplicación web completa para la gestión de la contabilidad de camiones. Construida con Next.js, Firebase y Tailwind CSS, esta aplicación te ayuda a rastrear ingresos y gastos con facilidad. También cuenta con un generador de resúmenes financieros impulsado por IA para darte información inteligente sobre tus finanzas.
@@ -43,10 +42,11 @@ Sigue estas instrucciones para obtener una copia del proyecto y ponerla en march
     - Dale un apodo y haz clic en "Registrar app".
     - Se te proporcionará un objeto `firebaseConfig`. Necesitarás estos valores para el siguiente paso.
     - **¡IMPORTANTE! Habilita el Inicio de sesión con Google**: Ve a **Authentication** > **Sign-in method** y habilita el proveedor "Google". Este paso es crucial para evitar errores.
+    - **Autoriza tu dominio de desarrollo**: Si estás desarrollando en un entorno que no es `localhost` (como un workspace en la nube), ve a **Authentication** > **Settings** > **Authorized domains** y añade el dominio desde el que estás ejecutando la aplicación.
     - Configura **Firestore**: Ve a la sección **Firestore Database**, crea una base de datos y comienza en **modo de producción**.
 
 4.  **Configura las Variables de Entorno:**
-    - Si no existe, crea un archivo llamado `.env.local` en la raíz de tu proyecto.
+    - Crea un archivo llamado `.env.local` en la raíz de tu proyecto.
     - Abre el archivo `.env.local` y añade tus credenciales de Firebase del objeto `firebaseConfig`:
       ```env
       NEXT_PUBLIC_FIREBASE_API_KEY="tu-api-key"
