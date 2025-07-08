@@ -26,7 +26,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { useData } from '@/hooks/use-auth';
 import type { TruckCategory, TruckEntry } from '@/types';
-import { useEffect } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { getCategorySuggestion } from '@/app/actions';
+import { Lightbulb, Loader2 } from 'lucide-react';
 
 interface EntryFormProps {
   isOpen: boolean;
@@ -45,6 +47,8 @@ const formSchema = z.object({
 export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps) {
   const { toast } = useToast();
   const { addEntry, updateEntry } = useData();
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const suggestionTimeout = useRef<NodeJS.Timeout>();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -55,6 +59,43 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       category: '',
     },
   });
+
+  const descriptionValue = form.watch('description');
+  const typeValue = form.watch('type');
+
+  const handleSuggestion = useCallback(async (description: string) => {
+    if (description.trim().length < 5 || categories.length === 0) {
+      return;
+    }
+    setIsSuggesting(true);
+    const categoryNames = categories.map(c => c.name);
+    const { category: suggestedCategory, error } = await getCategorySuggestion({ description, categories: categoryNames });
+    if (error) {
+      console.error(error);
+    } else if (suggestedCategory) {
+      const foundCategory = categories.find(c => c.name.toLowerCase() === suggestedCategory.toLowerCase());
+      if (foundCategory) {
+        form.setValue('category', foundCategory.name, { shouldValidate: true });
+      }
+    }
+    setIsSuggesting(false);
+  }, [categories, form]);
+
+  useEffect(() => {
+    if (suggestionTimeout.current) {
+      clearTimeout(suggestionTimeout.current);
+    }
+    if (descriptionValue && !entry) { // No sugerir en modo edición
+      suggestionTimeout.current = setTimeout(() => {
+        handleSuggestion(descriptionValue);
+      }, 1000); 
+    }
+    return () => {
+      if (suggestionTimeout.current) {
+        clearTimeout(suggestionTimeout.current);
+      }
+    };
+  }, [descriptionValue, entry, handleSuggestion]);
 
   useEffect(() => {
     if (entry) {
@@ -90,7 +131,6 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{entry ? 'Editar Registro' : 'Añadir Nuevo Registro'}</DialogTitle>
-
           <DialogDescription>
             {entry ? 'Actualiza los detalles de tu transacción.' : 'Completa los detalles de tu nueva transacción.'}
           </DialogDescription>
@@ -158,7 +198,14 @@ export function EntryForm({ isOpen, onClose, entry, categories }: EntryFormProps
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Categoría</FormLabel>
+                  <FormLabel className="flex items-center gap-2">
+                    Categoría
+                    {isSuggesting ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    ) : (
+                      <Lightbulb className="h-4 w-4 text-yellow-400" />
+                    )}
+                  </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger disabled={categories.length === 0}>
