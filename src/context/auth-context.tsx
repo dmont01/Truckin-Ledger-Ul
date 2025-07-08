@@ -2,7 +2,7 @@
 
 import { createContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from 'firebase/auth';
-import { collection, onSnapshot, query, where, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '@/lib/firebase/config';
 import * as firestoreApi from '@/lib/firebase/firestore';
 import type { TruckEntry, TruckCategory, WithId } from '@/types';
@@ -66,8 +66,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     if (user && db) {
       setInitialDataFetched(false);
 
-      const entriesQuery = query(collection(db, COLLECTIONS.ENTRIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
-      const categoriesQuery = query(collection(db, COLLECTIONS.CATEGORIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
+      const entriesQuery = query(collection(db, COLLECTIONS.ENTRIES), where('userId', '==', user.uid));
+      const categoriesQuery = query(collection(db, COLLECTIONS.CATEGORIES), where('userId', '==', user.uid));
       
       let initialEntriesLoaded = false;
       let initialCategoriesLoaded = false;
@@ -88,11 +88,14 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
             timestamp: timestamp?.toDate() ?? new Date(),
           } as WithId<TruckEntry>;
         });
+        entriesData.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
         setEntries(entriesData);
         if (!initialEntriesLoaded) {
           initialEntriesLoaded = true;
           checkInitialLoadDone();
         }
+      }, (error) => {
+          console.error("Error en el listener de registros:", error);
       });
 
       const unsubscribeCategories = onSnapshot(categoriesQuery, snapshot => {
@@ -105,12 +108,16 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
             timestamp: timestamp?.toDate() ?? new Date(),
           } as WithId<TruckCategory>;
         });
+        categoriesData.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
         setCategories(categoriesData);
         if (!initialCategoriesLoaded) {
           initialCategoriesLoaded = true;
           checkInitialLoadDone();
         }
+      }, (error) => {
+          console.error("Error en el listener de categorías:", error);
       });
+
 
       return () => {
         unsubscribeEntries();
