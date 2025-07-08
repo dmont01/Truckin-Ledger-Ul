@@ -16,17 +16,16 @@ import { getFirestore, type Firestore } from 'firebase/firestore';
 //
 // Puedes encontrar estos detalles en la configuración de tu proyecto de Firebase.
 //
-// ¡IMPORTANTE! También debes habilitar el proveedor de "Google" en la sección
+// ¡IMPORTANTE! También debes habilitar el proveedor de "Email/Password" en la sección
 // de Authentication > Sign-in method en tu consola de Firebase.
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCQMv5F0wMNVyUxd6nGqQuKndZDqxQqj-s",
-  authDomain: "truckin--legder-ui.firebaseapp.com",
-  projectId: "truckin--legder-ui",
-  storageBucket: "truckin--legder-ui.firebasestorage.app",
-  messagingSenderId: "87249543905",
-  appId: "1:87249543905:web:bd6762b8b7008143e88da0",
-  measurementId: "G-BJ6SF2C0BD"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 let app: FirebaseApp | null = null;
@@ -37,8 +36,8 @@ let db: Firestore | null = null;
 const isFirebaseConfigured =
   firebaseConfig.apiKey &&
   firebaseConfig.projectId &&
-  firebaseConfig.apiKey !== 'tu-api-key' &&
-  firebaseConfig.projectId !== 'tu-project-id';
+  !firebaseConfig.apiKey.startsWith('tu-api-key') &&
+  !firebaseConfig.projectId.startsWith('tu-project-id');
 
 
 if (isFirebaseConfigured) {
@@ -55,7 +54,7 @@ if (isFirebaseConfigured) {
     'ATENCIÓN: La configuración de Firebase está incompleta o es incorrecta.\n' +
     'Por favor, revisa el archivo .env.local y asegúrate de que TODAS las\n' +
     'variables de entorno de Firebase tengan los valores correctos de tu proyecto.\n' +
-    'Asegúrate también de haber habilitado el proveedor de Google en la consola de Firebase.\n' +
+    'Asegúrate también de haber habilitado el proveedor de Email/Password en la consola de Firebase.\n' +
     'La aplicación no funcionará correctamente sin esto.\n'+
     '******************************************************************'
   );

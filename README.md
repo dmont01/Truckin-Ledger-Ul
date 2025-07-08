@@ -4,7 +4,7 @@ Bienvenido a Control Camionero, una aplicación web completa para la gestión de
 
 ## Características
 
-- **Autenticación de Google**: Inicia sesión de forma segura con tu cuenta de Google.
+- **Autenticación de Correo/Contraseña**: Inicia sesión o regístrate de forma segura.
 - **Base de datos en tiempo real**: Utiliza Firebase Firestore para mantener tus datos sincronizados en todas las sesiones.
 - **Seguimiento de Ingresos/Gastos**: Un formulario sencillo para añadir nuevas transacciones.
 - **Categorías Personalizables**: Crea tus propias categorías para organizar tus transacciones.
@@ -41,7 +41,7 @@ Sigue estas instrucciones para obtener una copia del proyecto y ponerla en march
     - En "Tus apps", haz clic en el icono de Web (`</>`) para añadir una nueva aplicación web.
     - Dale un apodo y haz clic en "Registrar app".
     - Se te proporcionará un objeto `firebaseConfig`. Necesitarás estos valores para el siguiente paso.
-    - **¡IMPORTANTE! Habilita el Inicio de sesión con Google**: Ve a **Authentication** > **Sign-in method** y habilita el proveedor "Google". Este paso es crucial para evitar errores.
+    - **¡IMPORTANTE! Habilita el Inicio de sesión con Correo/Contraseña**: Ve a **Authentication** > **Sign-in method** y habilita el proveedor "Email/Password". Este paso es crucial para evitar errores.
     - **Autoriza tu dominio de desarrollo**: Si estás desarrollando en un entorno que no es `localhost` (como un workspace en la nube), ve a **Authentication** > **Settings** > **Authorized domains** y añade el dominio desde el que estás ejecutando la aplicación.
     - Configura **Firestore**: Ve a la sección **Firestore Database**, crea una base de datos y comienza en **modo de producción**.
 

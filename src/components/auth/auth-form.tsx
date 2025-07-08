@@ -1,37 +1,57 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { signInWithGoogle } from '@/lib/firebase/auth';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { signIn, signUp } from '@/lib/firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { TruckIcon } from 'lucide-react';
 import { Spinner } from '../ui/spinner';
 
-const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <title>Google</title>
-        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.6 1.84-4.84 1.84-5.84 0-10.62-4.7-10.62-10.54s4.78-10.54 10.62-10.54c3.24 0 5.32 1.24 6.57 2.39l-2.43 2.43c-.97-.92-2.22-1.54-4.14-1.54-4.8 0-8.68 3.82-8.68 8.54s3.88 8.54 8.68 8.54c2.89 0 4.42-1.2 5.2-2.02.6-.64 1.02-1.6 1.2-2.84h-6.4z" />
-    </svg>
-);
+const formSchema = z.object({
+  email: z.string().email({ message: 'Por favor, introduce un correo válido.' }),
+  password: z.string().min(6, { message: 'La contraseña debe tener al menos 6 caracteres.' }),
+});
 
+type FormValues = z.infer<typeof formSchema>;
 
 export default function AuthForm() {
+  const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleLogin = async () => {
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const onSubmit = async (data: FormValues) => {
     setLoading(true);
-    const { error } = await signInWithGoogle();
+    const { email, password } = data;
+    const { error } = isLogin ? await signIn(email, password) : await signUp(email, password);
+
     if (error) {
       toast({
         variant: 'destructive',
-        title: 'Fallo de inicio de sesión',
+        title: isLogin ? 'Fallo de inicio de sesión' : 'Fallo de registro',
         description: error,
       });
     }
     // En caso de éxito, el AuthProvider se encargará de la redirección
     setLoading(false);
+  };
+
+  const toggleAuthMode = () => {
+    setIsLogin(!isLogin);
+    form.reset();
   };
 
   return (
@@ -42,18 +62,48 @@ export default function AuthForm() {
             <TruckIcon className="h-8 w-8" />
           </div>
           <CardTitle className="font-headline text-3xl">Control Camionero</CardTitle>
-          <CardDescription>Tu solución inteligente de contabilidad para camiones.</CardDescription>
+          <CardDescription>{isLogin ? 'Inicia sesión para continuar.' : 'Crea una cuenta para empezar.'}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col space-y-4">
-            <p className="text-center text-sm text-muted-foreground">
-              Inicia sesión con tu cuenta de Google para empezar.
-            </p>
-            <Button onClick={handleLogin} disabled={loading} className="w-full" size="lg" variant="outline">
-              {loading ? <Spinner size="sm" /> : <><GoogleIcon className="mr-2 h-5 w-5" /> Iniciar sesión con Google</>}
-            </Button>
-          </div>
-        </CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Correo Electrónico</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="tu@correo.com" {...field} disabled={loading} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contraseña</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} disabled={loading} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter className="flex flex-col gap-4">
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? <Spinner size="sm" /> : isLogin ? 'Iniciar Sesión' : 'Registrarse'}
+              </Button>
+              <Button type="button" variant="link" onClick={toggleAuthMode} disabled={loading} className="text-sm font-normal">
+                {isLogin ? '¿No tienes una cuenta? Regístrate' : '¿Ya tienes una cuenta? Inicia sesión'}
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
       </Card>
     </main>
   );

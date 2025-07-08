@@ -41,18 +41,22 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [entries, setEntries] = useState<WithId<TruckEntry>[]>([]);
   const [categories, setCategories] = useState<WithId<TruckCategory>[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [initialDataFetched, setInitialDataFetched] = useState(false);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
-      setLoading(false);
+      setAuthLoading(false);
       console.warn("Firebase no está configurado, la aplicación no funcionará con la nube.");
       return;
     }
 
     const unsubscribe = auth.onAuthStateChanged(user => {
       setUser(user);
-      setLoading(false);
+      if (!user) {
+        setInitialDataFetched(true); 
+      }
+      setAuthLoading(false);
     });
 
     return () => unsubscribe();
@@ -60,8 +64,19 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (user && db) {
+      setInitialDataFetched(false);
+
       const entriesQuery = query(collection(db, COLLECTIONS.ENTRIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
       const categoriesQuery = query(collection(db, COLLECTIONS.CATEGORIES), where('userId', '==', user.uid), orderBy('timestamp', 'desc'));
+      
+      let initialEntriesLoaded = false;
+      let initialCategoriesLoaded = false;
+
+      const checkInitialLoadDone = () => {
+        if (initialEntriesLoaded && initialCategoriesLoaded) {
+          setInitialDataFetched(true);
+        }
+      };
 
       const unsubscribeEntries = onSnapshot(entriesQuery, snapshot => {
         const entriesData = snapshot.docs.map(doc => {
@@ -74,6 +89,10 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           } as WithId<TruckEntry>;
         });
         setEntries(entriesData);
+        if (!initialEntriesLoaded) {
+          initialEntriesLoaded = true;
+          checkInitialLoadDone();
+        }
       });
 
       const unsubscribeCategories = onSnapshot(categoriesQuery, snapshot => {
@@ -87,6 +106,10 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           } as WithId<TruckCategory>;
         });
         setCategories(categoriesData);
+        if (!initialCategoriesLoaded) {
+          initialCategoriesLoaded = true;
+          checkInitialLoadDone();
+        }
       });
 
       return () => {
@@ -125,13 +148,16 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 
   const signOut = async () => {
       await signOutHandler();
+      setInitialDataFetched(false);
   };
   
+  const finalLoadingState = authLoading || (!!user && !initialDataFetched);
+
   const value = {
     user,
     entries,
     categories,
-    loading: loading || (!!user && (entries.length === 0 && categories.length === 0)),
+    loading: finalLoadingState,
     addEntry,
     updateEntry,
     deleteEntry,
@@ -140,7 +166,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     signOut,
   };
 
-  if (loading) {
+  if (finalLoadingState) {
       return (
           <div className="flex h-screen w-full items-center justify-center bg-background">
               <Spinner size="lg"/>
