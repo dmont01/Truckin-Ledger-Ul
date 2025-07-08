@@ -9,8 +9,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { signIn, signUp } from '@/lib/firebase/auth';
-import { useToast } from '@/hooks/use-toast';
-import { TruckIcon } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { TruckIcon, AlertCircle } from 'lucide-react';
 import { Spinner } from '../ui/spinner';
 
 const formSchema = z.object({
@@ -23,7 +23,7 @@ type FormValues = z.infer<typeof formSchema>;
 export default function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -35,15 +35,12 @@ export default function AuthForm() {
 
   const onSubmit = async (data: FormValues) => {
     setLoading(true);
+    setAuthError(null);
     const { email, password } = data;
     const { error } = isLogin ? await signIn(email, password) : await signUp(email, password);
 
     if (error) {
-      toast({
-        variant: 'destructive',
-        title: isLogin ? 'Fallo de inicio de sesión' : 'Fallo de registro',
-        description: error,
-      });
+      setAuthError(error);
     }
     // En caso de éxito, el AuthProvider se encargará de la redirección
     setLoading(false);
@@ -52,6 +49,7 @@ export default function AuthForm() {
   const toggleAuthMode = () => {
     setIsLogin(!isLogin);
     form.reset();
+    setAuthError(null);
   };
 
   return (
@@ -67,6 +65,13 @@ export default function AuthForm() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
+              {authError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>{isLogin ? 'Fallo de inicio de sesión' : 'Fallo de registro'}</AlertTitle>
+                  <AlertDescription>{authError}</AlertDescription>
+                </Alert>
+              )}
               <FormField
                 control={form.control}
                 name="email"
